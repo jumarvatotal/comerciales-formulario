@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icono/icon-192.png">
 <link rel="apple-touch-icon" href="icono/apple-touch-icon.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<meta name="app-version" content="2026-11-27-10">
+<meta name="app-version" content="2026-12-10-0813-muestras">
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 // Actualización automática: al abrir, compara su versión con la publicada. Si hay una nueva, se recarga sola.
@@ -299,7 +299,7 @@
   }
   .modelo-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
     gap: 8px;
   }
   .modelo-btn {
@@ -312,7 +312,7 @@
     transition: all .15s;
     font-family: 'Montserrat', sans-serif;
   }
-  .modelo-btn:hover { border-color: var(--red); background: var(--red); }
+  .modelo-btn:hover { border-color: var(--red); background: #fdeceb; }
   .modelo-btn.active { border-color: var(--black); background: var(--black); }
   .modelo-btn .modelo-icon { font-size: 22px; display: block; margin-bottom: 6px; }
   .modelo-btn .modelo-name {
@@ -321,8 +321,11 @@
     color: var(--black);
     display: block;
     text-transform: uppercase;
-    letter-spacing: .02em;
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
   }
+  .modelo-btn { min-width: 0; }
+  .modelo-btn .modelo-name.modelo-largo { font-size: 9px; letter-spacing: -.01em; overflow-wrap: normal; }
   .modelo-btn.active .modelo-name { color: var(--white); }
 
   /* TINTAS */
@@ -413,6 +416,14 @@
   .tinta-ref:focus { outline: none; border-color: var(--red); box-shadow: 0 0 0 3px rgba(232,32,26,.1); }
   .tinta-ref.pantone-active { border-color: var(--red); }
   .tinta-ref::placeholder { color: var(--gray-light); }
+  .otro-wrap { margin-top: 10px; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .btn-otro-acabado { background: none; border: 1px dashed #9a9892; border-radius: 99px; padding: 6px 14px; font: 600 12px 'Montserrat', sans-serif; color: #55534e; cursor: pointer; }
+  .btn-otro-acabado:hover { border-color: var(--red); color: var(--red); }
+  .btn-otro-acabado.on { border-style: solid; border-color: #33322f; background: #e4e2dc; color: #33322f; }
+  .otro-aviso { font-size: 12px; color: #55534e; }
+  .otro-aviso b { font-weight: 700; }
+  select.tinta-tipo.vacio { color: var(--gray-light); }
+  select.tinta-tipo option { color: var(--black); }
 
   /* TIPO DE TRABAJO */
   .tipo-group { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
@@ -430,10 +441,9 @@
     font-family: 'Montserrat', sans-serif;
     width: 100%;
   }
-  .tipo-btn:hover { border-color: var(--red); background: var(--red); }
+  .tipo-btn:hover { border-color: var(--red); background: #fdeceb; }
   .tipo-btn.active { border-color: var(--black); background: var(--black); }
   .tipo-icon { font-size: 20px; flex-shrink: 0; color: var(--black); display: flex; align-items: center; }
-  .tipo-btn:hover .tipo-icon,
   .tipo-btn.active .tipo-icon { color: var(--white); }
   .tipo-label {
     font-size: 14px;
@@ -446,7 +456,7 @@
   }
   .tipo-btn.active .tipo-label { color: var(--white); }
   .tipo-desc { font-size: 12px; color: var(--gray-mid); display: block; margin-top: 2px; font-weight: 400; text-transform: none; letter-spacing: 0; }
-  .tipo-btn:hover .tipo-desc { color: rgba(255,255,255,.75); }
+  
   .tipo-btn.active .tipo-desc { color: rgba(255,255,255,.75); }
   .bloque-condicional { animation: fadeIn .2s ease; }
   @keyframes fadeIn { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:translateY(0); } }
@@ -467,7 +477,7 @@
     font-family: 'Montserrat', sans-serif;
     width: 100%;
   }
-  .tipo-btn-sm:hover { border-color: var(--red); background: var(--red); }
+  .tipo-btn-sm:hover { border-color: var(--red); background: #fdeceb; }
   .tipo-btn-sm.active { border-color: var(--black); background: var(--black); }
   .tipo-label-sm {
     font-size: 13px;
@@ -476,10 +486,8 @@
     text-transform: uppercase;
     letter-spacing: .03em;
   }
-  .tipo-btn-sm.active .tipo-label-sm,
-  .tipo-btn-sm:hover .tipo-label-sm { color: var(--white); }
+  .tipo-btn-sm.active .tipo-label-sm { color: var(--white); }
   .tipo-desc-sm { font-size: 11px; color: var(--gray-mid); font-weight: 400; }
-  .tipo-btn-sm:hover .tipo-desc-sm,
   .tipo-btn-sm.active .tipo-desc-sm { color: rgba(255,255,255,.75); }
 
   /* TARJETA DE PRODUCTO */
@@ -591,6 +599,60 @@
     transition: all .15s;
   }
   .btn-add-producto:hover { border-color: var(--red); color: var(--red); background: var(--red-light); }
+  .section > .btn-add-producto { width: calc(100% - 32px); margin-left: 16px; margin-right: 16px; }
+
+  /* TINTAS EN DOS COLUMNAS (como en la ficha) */
+  .tintas-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
+  .tintas-col { min-width: 0; background: #fff; border: 1px solid #e6e5e1; border-radius: 10px; overflow: hidden; }
+  .tintas-col-cab { background: #161615; color: #fff; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 7px 10px; }
+  .tintas-cols select, .tintas-cols input { width: 100%; min-width: 0; min-height: 40px; padding: 8px; border: 1px solid #dcdfe4; border-radius: 8px; background: #fff; font-family: 'Montserrat', sans-serif; font-size: 13px; color: #1a1a1a; }
+  .tintas-cols select:focus, .tintas-cols input:focus { outline: none; border-color: var(--red); }
+  .tintas-cols select.error { border-color: var(--red); background: var(--red-light); }
+  .tintas-num-sel { padding: 8px; }
+  .tintas-num-sel select { font-weight: 600; }
+  .tinta-linea { display: grid; gap: 4px; padding: 8px; border-top: 1px solid #e6e5e1; }
+  .tinta-linea span { font-size: 11px; font-weight: 600; color: #77756f; }
+
+  /* CARA (rojo) y DORSO (negro): que se distingan de un vistazo */
+  .tintas-cols .tintas-col { border-width: 2px; }
+  .tintas-cols .tintas-col:first-child { border-color: #efb4b0; }
+  .tintas-cols .tintas-col:last-child { border-color: #c9c7c0; }
+  .tintas-cols .tintas-col .tintas-col-cab { font-size: 19px; font-weight: 700; text-align: center; padding: 12px 6px; letter-spacing: .12em; }
+  .tintas-cols .tintas-col:first-child .tintas-col-cab { background: #fbdedc; color: #9e1c18; }
+  .tintas-cols .tintas-col:last-child .tintas-col-cab { background: #e4e2dc; color: #33322f; }
+  .tintas-cols .tintas-col:first-child .tintas-num-sel { background: #fff7f6; }
+  .tintas-cols .tintas-col:last-child .tintas-num-sel { background: #f7f6f3; }
+  .tintas-cols .tintas-col:first-child .tinta-linea span { color: #9e1c18; }
+  .tintas-cols .tintas-col:last-child .tinta-linea span { color: #55534e; }
+  .tecnico-row > div:has(> .p-barniz-anverso) > label, .tecnico-row > div:has(> .p-plast-anverso) > label, .tecnico-row > div:has(> .p-alto-anverso) > label,
+  .tecnico-row > div:has(> .p-barniz-reverso) > label, .tecnico-row > div:has(> .p-plast-reverso) > label, .tecnico-row > div:has(> .p-alto-reverso) > label { display: inline-block; background: #fbdedc; color: #9e1c18; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 4px 12px; border-radius: 100px; margin-bottom: 6px; }
+  .tecnico-row > div:has(> .p-barniz-reverso) > label, .tecnico-row > div:has(> .p-plast-reverso) > label, .tecnico-row > div:has(> .p-alto-reverso) > label { background: #e4e2dc; color: #33322f; }
+
+  /* Sin números en las secciones */
+  .section:not(#banner-modo) .section-num { display: none !important; }
+
+  /* Repetición con cambios: apartado de diseño sin elegir tipo ni referencia, y todo opcional */
+  #seccion-5-briefing.rep .campo-rep-oculto, #seccion-5-briefing.rep .req { display: none !important; }
+  #seccion-5-briefing .aviso-rep { display: none; }
+  #seccion-5-briefing.rep .aviso-rep { display: block; }
+
+  /* REPETICIÓN: la caja ya está en el sistema */
+  #rep-resumen { padding: 12px 14px; background: #fff; border: 1px solid #e6e5e1; border-radius: 10px; font-size: 13px; }
+  #productos-container.rep-resumen { display: none; }
+  #productos-container.rep-cambios .p-base-resumen { display: block; margin-bottom: 14px; padding: 10px 12px; background: #fff; border: 1px solid #e6e5e1; border-radius: 10px; font-size: 12px; line-height: 1.5; }
+  #productos-container.rep-cambios .p-base-resumen a { display: none; }
+  #productos-container.rep-cambios .p-formato-campo, #productos-container.rep-cambios .p-modelo-panel, #productos-container.rep-cambios .p-troquel-wrap,
+  #productos-container.rep-cambios .p-pieza-wrap, #productos-container.rep-cambios .p-base-wrap, #productos-container.rep-cambios .btn-remove-producto { display: none !important; }
+  body.modo-repetir #cliente-seleccionado .btn-cambiar-cliente { display: none; }
+
+  /* BASE AÑADIDA DESDE UNA TAPA: solo se muestra lo que puede cambiar */
+  .p-base-resumen { display: none; }
+  .base-vinculada .p-base-resumen { display: block; margin-bottom: 14px; padding: 10px 12px; background: #fff; border: 1px solid #e6e5e1; border-radius: 10px; font-size: 12px; line-height: 1.5; }
+  .p-base-resumen b { display: block; font-size: 14px; }
+  .p-base-resumen a { color: var(--red); font-weight: 600; }
+  .base-vinculada .p-formato-campo, .base-vinculada .p-modelo-panel, .base-vinculada .p-pieza-wrap, .base-vinculada .p-fondo-wrap, .base-vinculada .p-tintas-bloque { display: none !important; }
+  .base-vinculada:not(.ver-acabados) .p-acabado:not(:has(.error)) { display: none !important; }
+  .base-vinculada .p-tintas-bloque + .field-divider { display: none; }
 
   /* BUSCADOR DE CLIENTE */
   .cliente-search-wrap { position: relative; }
@@ -860,6 +922,7 @@
     .modelo-grid { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 6px; }
     .modelo-btn { padding: 10px 6px; }
     .modelo-btn .modelo-name { font-size: 11px; }
+    .modelo-btn .modelo-name.modelo-largo { font-size: 8.5px; }
 
     /* Tintas selector */
     .tintas-group { gap: 5px; }
@@ -959,6 +1022,10 @@
   .progress-step .step-dot.active ~ .step-label,
   .step-label.active { color: var(--black); }
   .step-label.done { color: var(--success); }
+  .step-label { cursor: pointer; padding: 6px 10px; margin: -6px -10px; border-radius: 999px; -webkit-tap-highlight-color: transparent; }
+  .progress-steps-row { display: flex; justify-content: space-between; gap: 22px; }
+  .step-label:hover { background: #fdeceb; color: var(--red); }
+  .step-label:focus-visible { outline: 2px solid var(--red); }
   .progress-line {
     flex: 1;
     height: 2px;
@@ -1230,9 +1297,64 @@
   .ojo-btn:hover { color: var(--red); }
   .acceso-card input:focus { outline: none; border-color: var(--red); box-shadow: 0 0 0 3px rgba(232,32,26,.1); }
   .acceso-error { min-height: 18px; font-size: 12px; color: var(--red); font-weight: 500; margin-bottom: 10px; }
+/* ESTILO JUMARVA (normas UX/UI): tarjetas redondeadas, cabecera suave y pasos en gris */
+html body { --red:#d92323; --red-dark:#b51a1a; --black:#0b0b0b; --gray-bg:#fafafa; --gray-light:#dcdfe4; --gray-mid:#5b6066; background:#fafafa; color:#0b0b0b; }
+body.tema .navbar-logo { color:#d92323; }
+body.tema .page-header h1 { font-size:30px; font-weight:500; letter-spacing:-.03em; text-transform:none; color:#0b0b0b; }
+body.tema .page-header p { font-size:15px; color:#555; line-height:1.6; }
+body.tema .section { background:#fff; border:1px solid #eaedf1; border-radius:24px; box-shadow:0 8px 30px rgba(0,0,0,.04); }
+body.tema .section > :not(.section-header) { margin-left:18px; margin-right:18px; }
+body.tema .section-header { background:transparent; border-bottom:1px solid #e3e1dc; padding:18px; }
+body.tema .section-title { font-size:19px; font-weight:500; letter-spacing:-.02em; text-transform:none; color:#0b0b0b; }
+body.tema .section-num { width:28px; height:28px; font-size:13px; background:#0b0b0b; color:#fff; border-radius:50%; }
+body.tema .field > label, body.tema .modelo-panel > label, body.tema .tecnico-bloque-label { font-size:14px; font-weight:600; letter-spacing:0; text-transform:none; color:#0b0b0b; }
+body.tema .field input:not([type=checkbox]), body.tema .field select, body.tema .field textarea, body.tema .tinta-ref { border:1.5px solid #dcdfe4; border-radius:12px; font-size:15px; background:#fff; }
+body.tema .field input:not([type=checkbox]), body.tema .field select { min-height:52px; }
+body.tema .row3 .field label { font-size:12px; font-weight:500; }
+body.tema .chip, body.tema .sino-btn, body.tema .tinta-btn, body.tema .tinta-tipo-btn { border:1.5px solid #dcdfe4; border-radius:9999px; background:#fff; color:#333; min-height:44px; text-transform:none; letter-spacing:0; font-size:14px; font-weight:500; display:inline-flex; align-items:center; justify-content:center; }
+body.tema .chip { padding:0 18px; }
+body.tema .chip[style*="display: none"] { display:none !important; }
+body.tema .chip:hover, body.tema .sino-btn:hover, body.tema .tinta-btn:hover, body.tema .tinta-tipo-btn:hover { border-color:#d92323; color:#d92323; background:#fff; }
+body.tema .modelo-btn, body.tema .tipo-btn, body.tema .tipo-btn-sm { border:1.5px solid #dcdfe4; border-radius:16px; background:#fff; }
+body.tema .chip.active, body.tema .sino-btn.active, body.tema .tinta-btn.active, body.tema .tinta-tipo-btn.active { border-color:#d92323; background:#fff1f2; color:#b51a1a; font-weight:600; }
+body.tema .modelo-btn.active, body.tema .tipo-btn.active, body.tema .tipo-btn-sm.active { border-color:#d92323; background:#fff1f2; }
+body.tema .modelo-btn.active .modelo-name, body.tema .tipo-btn.active .tipo-label, body.tema .tipo-btn.active .tipo-desc, body.tema .tipo-btn.active .tipo-icon, body.tema .tipo-btn-sm.active .tipo-label-sm, body.tema .tipo-btn-sm.active .tipo-desc-sm { color:#b51a1a; }
+body.tema .chip-troquel { color:#b51a1a; border-color:#d92323; }
+body.tema .chip-group.error .chip, body.tema .sino-group.error .sino-btn { border-color:#b51a1a; }
+body.tema .producto-card { border:1px solid #e3e1dc; border-radius:20px; background:#fff; }
+body.tema .tecnico-bloque { border-radius:16px; border:1px solid #e3e1dc; }
+body.tema .btn-submit { background:#d92323; color:#fff; border-radius:9999px; min-height:52px; font-weight:500; font-size:15px; box-shadow:none; }
+body.tema #panel-repeticion .btn-submit { min-height:40px; }
+body.tema .btn-submit[style*="background:#fff"], body.tema .btn-submit[style*="background: rgb(255, 255, 255)"] { color:#0b0b0b !important; border:1px solid #0b0b0b !important; }
+body.tema .btn-add-producto, body.tema .btn-cliente-nuevo { border-radius:9999px; border:1px solid #0b0b0b; background:transparent; color:#0b0b0b; min-height:48px; font-weight:500; }
+body.tema .area-tab, body.tema .ap-btn { border-radius:9999px; border:1px solid #0b0b0b; font-weight:500; }
+body.tema .area-tab.activa { background:#0b0b0b; color:#fff; }
+body.tema .ap-panel { border-radius:20px; }
+body.tema .acceso-card { border-radius:24px; }
+body.tema .section { padding-bottom:14px; }
+body.tema .section > .btn-add-producto { width:calc(100% - 36px); }
+body.tema .tintas-col { border-radius:16px; }
+body.tema .tintas-cols select, body.tema .tintas-cols input, body.tema .p-base-resumen { border-radius:12px; }
+
+/* Cabecera del cliente, oscura pero suave */
+body.tema #sec-cliente { background:radial-gradient(circle at 100% 0, rgba(217,35,35,.10), transparent 55%), linear-gradient(135deg,#82858a,#6b6e73); border:0; border-radius:28px; color:#fff; box-shadow:none; }
+body.tema #sec-cliente .section-header { border-color:rgba(255,255,255,.14); }
+body.tema #sec-cliente .section-title, body.tema #sec-cliente .field > label { color:#fff; }
+body.tema #sec-cliente .field-hint { color:rgba(255,255,255,.9); }
+body.tema #sec-cliente .section-num { background:#d92323; }
+body.tema #sec-cliente .btn-cliente-nuevo { border-color:rgba(255,255,255,.4); color:#fff; }
+body.tema #sec-cliente .cliente-resultados, body.tema #sec-cliente .cliente-seleccionado, body.tema #sec-cliente .id-display { color:#0b0b0b; }
+
+
+/* Cada paso con fondo gris suave para dar contraste con los campos blancos */
+body.tema .section:not(#sec-cliente):not(#banner-modo) { background:#eeede9; border:1px solid #e0ded9; box-shadow:none; }
+body.tema .section:not(#sec-cliente) .section-header { border-bottom-color:#d9d7d1; }
 </style>
+<link rel="stylesheet" href="muestras.css?v=20261210081317">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<link rel="stylesheet" href="galeria.css?v=20261210081318">
 </head>
-<body>
+<body class="tema t2">
 
 <!-- ACCESO POR CÓDIGO -->
 <div class="acceso" id="acceso">
@@ -1281,10 +1403,10 @@
 <div class="progress-bar" id="progress-bar">
   <div class="progress-inner">
     <div class="progress-steps-row">
-      <span class="step-label active" id="lbl-1">1 · Cliente</span>
-      <span class="step-label" id="lbl-2">2 · Pedido</span>
-      <span class="step-label" id="lbl-3">3 · Productos</span>
-      <span class="step-label" id="lbl-4">4 · Diseño</span>
+      <span class="step-label active" id="lbl-1" role="button" tabindex="0" onclick="irAPaso(1)">Cliente</span>
+      <span class="step-label" id="lbl-2" role="button" tabindex="0" onclick="irAPaso(2)">Pedido</span>
+      <span class="step-label" id="lbl-3" role="button" tabindex="0" onclick="irAPaso(3)">Productos</span>
+      <span class="step-label" id="lbl-4" role="button" tabindex="0" onclick="irAPaso(4)">Diseño</span>
     </div>
     <div class="progress-track">
       <div class="progress-fill" id="progress-fill"></div>
@@ -1357,7 +1479,13 @@
       </button>
     </div>
 
-    <!-- Se rellenan solos al elegir el cliente (no se muestran) -->
+    <div class="field" id="cf-field" style="display:none">
+  <label>Cliente final del pedido <span class="req">*</span></label>
+  <select id="cf-final"></select>
+  <input type="text" id="cf-otro" placeholder="Nombre del cliente final" style="display:none;margin-top:8px">
+  <p class="field-hint">Este cliente trabaja con revendedor: indica para quién es el pedido. Si no está en la lista, elige «Otro cliente final».</p>
+</div>
+<!-- Se rellenan solos al elegir el cliente (no se muestran) -->
     <input type="hidden" id="cliente">
     <input type="hidden" id="comercial">
     <input type="hidden" id="representante">
@@ -1452,7 +1580,9 @@
       <div class="section-title">Briefing de diseño</div>
     </div>
 
-    <div class="field">
+    <p class="field-hint aviso-rep">Rellénalo solo si cambia algo del diseño. Si solo cambian cantidad, medidas o acabados, déjalo vacío.</p>
+
+    <div class="field campo-rep-oculto">
       <label>¿Qué tipo de trabajo es? <span class="req">*</span></label>
       <div class="tipo-group">
         <button type="button" class="tipo-btn" onclick="setTipo(this,'existente')">
@@ -1476,25 +1606,26 @@
     <!-- BLOQUE: ADAPTAR / MODIFICAR -->
     <div id="bloque-existente" class="bloque-condicional" style="display:none">
       <div class="field-divider"></div>
-      <div class="field">
+      <div class="field campo-rep-oculto">
         <label>Referencia al trabajo anterior <span class="req">*</span></label>
         <input type="text" placeholder="Nº de pedido anterior, nombre del archivo o descripción para localizarlo">
         <p class="field-hint">Escribe cualquier dato que ayude a diseño a encontrar el archivo: nombre del cliente, año, descripción del diseño...</p>
       </div>
       <div class="field">
-        <label>¿Hay que cambiar algo? <span class="req">*</span></label>
-        <div class="sino-group" id="cambios-sino">
-          <button type="button" class="sino-btn" onclick="setCambios(this)">Sí</button>
-          <button type="button" class="sino-btn" onclick="setCambios(this)">No</button>
+        <label>¿Qué cambia? <span class="req">*</span></label>
+        <div class="chip-group" id="cambios-tipo">
+          <div class="chip" onclick="marcarCambio(this)">Adaptar diseño</div>
+          <div class="chip" onclick="marcarCambio(this)">Datos nuevos</div>
+          <div class="chip" onclick="marcarCambio(this)">Colores</div>
+          <div class="chip" onclick="marcarCambio(this)">Otro cambio</div>
         </div>
+        <p class="field-hint">Puedes marcar varias.</p>
       </div>
-      <div id="bloque-modificar" style="display:none">
-        <div class="field">
-          <label>¿Qué hay que cambiar? <span class="req">*</span></label>
-          <textarea id="cambios-texto" placeholder="Describe los cambios concretos: nuevo texto, diferente color, quitar elemento, añadir logo..."></textarea>
-        </div>
+      <div class="field">
+        <label>Describe el cambio <span class="req">*</span></label>
+        <textarea id="cambios-texto" placeholder="Ej: adaptar a la nueva medida, cambiar el teléfono, fondo en azul..."></textarea>
       </div>
-      <div class="field" style="margin-bottom:0">
+      <div class="field" style="display:none">   <!-- sin notas adicionales: los detalles se escriben en «Describe el cambio» -->
         <label>Notas adicionales</label>
         <textarea id="notas-existente" placeholder="Cualquier detalle extra que ayude a diseño..."></textarea>
       </div>
@@ -1593,9 +1724,8 @@ function setTipo(el, tipo) {
 
   document.getElementById('bloque-existente').style.display = 'none';
   document.getElementById('bloque-nuevo').style.display = 'none';
-  document.getElementById('bloque-modificar').style.display = 'none';
-  document.querySelectorAll('#cambios-sino .sino-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('cambios-sino').classList.remove('error');
+  document.querySelectorAll('#cambios-tipo .chip').forEach(c => c.classList.remove('active'));
+  document.getElementById('cambios-tipo').classList.remove('error');
 
   if (tipo === 'existente') {
     document.getElementById('bloque-existente').style.display = 'block';
@@ -1606,14 +1736,23 @@ function setTipo(el, tipo) {
   document.getElementById('bloque-adjuntos').style.display = 'block';
 }
 
-function setCambios(el) {
-  const grupo = el.closest('.sino-group');
-  grupo.querySelectorAll('.sino-btn').forEach(b => b.classList.remove('active'));
-  el.classList.add('active');
-  grupo.classList.remove('error');
-  const si = el.textContent.trim() === 'Sí';
-  document.getElementById('bloque-modificar').style.display = si ? 'block' : 'none';
-  if (!si) document.getElementById('cambios-texto').value = '';
+// «Diseño existente» siempre lleva algún cambio: se marca qué cambia (una o varias) y se describe
+const CAMBIOS_DISENO = ['Adaptar diseño','Datos nuevos','Colores','Otro cambio'];
+function marcarCambio(el) {
+  el.classList.toggle('active');
+  el.parentElement.classList.remove('error');
+}
+function textoCambios() {
+  const tipos = Array.from(document.querySelectorAll('#cambios-tipo .chip.active')).map(c => c.textContent.trim());
+  return [tipos.join(', '), document.getElementById('cambios-texto').value.trim()].filter(Boolean).join(': ');
+}
+function cargarCambios(texto) {
+  if (!texto || texto === 'Sin cambios') return;
+  const corte = texto.indexOf(': ');
+  const tipos = (corte < 0 ? texto : texto.slice(0, corte)).split(', ');
+  const reconocidos = tipos.every(t => CAMBIOS_DISENO.includes(t));
+  if (reconocidos) document.querySelectorAll('#cambios-tipo .chip').forEach(c => c.classList.toggle('active', tipos.includes(c.textContent.trim())));
+  document.getElementById('cambios-texto').value = !reconocidos ? texto : (corte < 0 ? '' : texto.slice(corte + 2));
 }
 
 function setTipo_tipografia(el) {
@@ -1627,14 +1766,15 @@ const modelos = {
   catering: ['Tapas','Bases'],
   coca:     ['Orleans','Roma'],
   mona:     ['Lyon','Prisma','Oslo'],
-  pasta:    ['Berlín','Munich','Sofia','Londres','Luxe','Niza'],
+  pasta:    ['Berlín','Munich','Sofia','Londres','Luxe','Niza','Roma'],
   cubetas:  ['Lyon','París','Venecia','2 Alas','3 Alas','Cubetas 365','Automontables'],
   turron:   ['Luxe','Niza'],
+  panettone: ['Viena','Zurich','Turín'],
   tarta:    ['Berlín','Hexagonales','Lyon','Milán','Munich','Niza','Orleans','París','París + Solapa','Prisma','Venecia'],
   roscones: ['Base Niza','Base Roma','Tapa Roma','Tapa Niza'],
   ensaimada: ['Tapa','Base'],
 };
-const sinModelo = ['bombones','individuales','trufas','cupcake','panettone','troquel'];
+const sinModelo = ['bombones','individuales','trufas','cupcake','troquel'];
 
 const FORMATOS = [
   ['tarta','Tarta'],['pasta','Pasta'],['bombones','Bombones'],['brazo','Brazo'],['catering','Catering'],
@@ -1646,9 +1786,45 @@ const FORMATO_LABEL = Object.fromEntries(FORMATOS);
 
 const CARTON_OPCIONES = ['Blanco','Kraft','Naturale'];
 const ACABADOS = ['Brillo','Mate'];
+// Alto brillo: apartado propio con cara y dorso; el campo altoBrillo (Sí/No) se calcula a partir de los dos lados
+const altoLados = p => {
+  const c = p.altoBrilloAnverso === 'Sí', d = p.altoBrilloReverso === 'Sí';
+  return c && d ? 'cara - dorso' : c ? 'cara' : d ? 'dorso' : (p.altoBrillo === 'Sí' ? 'cara - dorso' : '');   // pedido antiguo: sin lados guardados
+};
 const ESPESORES = ['0,7','1,3','2,2'];
 
-const ENGOMADO_OPCIONES = ['No va engomado','2P','3P','4P','Fondo automático','6P','Lineal (L)','Doble Baranda (DB)'];
+const ENGOMADO_OPCIONES = ['No va engomado','1P','2P','3P','4P','Fondo automático','6P','Lineal (L)','Doble Baranda (DB)','Automontable'];
+
+// ── ENGOMADO SEGÚN LA CAJA ──────────────────────────────
+// Clave: «formato», «formato|modelo» o «formato|modelo|pieza». Se usa la más concreta que exista.
+// Lo que no esté aquí (troquel nuevo) deja elegir todas las opciones.
+const SIN_ENG = ['No va engomado'];
+const ENGOMADO_REGLAS = {
+  'tarta|Berlín': ['2P'], 'tarta|Hexagonales': ['4P'], 'tarta|Lyon': SIN_ENG, 'tarta|Milán': ['4P'], 'tarta|Munich': SIN_ENG,
+  'tarta|Niza': ['Doble Baranda (DB)'], 'tarta|Orleans': ['4P','6P'], 'tarta|París': SIN_ENG, 'tarta|París + Solapa': SIN_ENG,
+  'tarta|Prisma': ['Lineal (L)'], 'tarta|Venecia': SIN_ENG,
+  'pasta|Berlín': ['2P'], 'pasta|Munich': SIN_ENG, 'pasta|Sofia': ['2P'], 'pasta|Londres': ['Lineal (L)'],
+  'pasta|Luxe': ['4P','Automontable'], 'pasta|Niza': ['2P','Automontable'], 'pasta|Roma|Tapa': ['4P'], 'pasta|Roma|Base': SIN_ENG,
+  'brazo|Berlín': ['2P'], 'brazo|Londres': ['Lineal (L)'], 'brazo|Orleans': ['4P'], 'brazo|París': SIN_ENG,
+  'brazo|Venecia': SIN_ENG, 'brazo|Luxe': SIN_ENG, 'brazo|Niza': ['Doble Baranda (DB)'],
+  'catering|Tapas': ['Doble Baranda (DB)'], 'catering|Bases': SIN_ENG,
+  'coca|Orleans': ['4P','6P'], 'coca|Roma|Tapa': ['4P'], 'coca|Roma|Base': SIN_ENG,
+  'turron|Luxe': ['4P'], 'turron|Niza': ['Automontable'],
+  'roscones|Tapa Roma': ['4P'], 'roscones|Base Roma': SIN_ENG, 'roscones|Base Niza': SIN_ENG, 'roscones|Tapa Niza': SIN_ENG,
+  'panettone|Viena': ['4P','3P'], 'panettone|Zurich': ['Lineal (L)'],
+  'panettone|Turín|Tapa': ['2P'], 'panettone|Turín|Base': ['Lineal (L)','3P'],
+  bombones: SIN_ENG, cubetas: SIN_ENG, individuales: SIN_ENG, mona: SIN_ENG, trufas: SIN_ENG, ensaimada: SIN_ENG,
+  cupcake: ['4P'],
+};
+// Excepciones por medida (largo×ancho×alto)
+const ENGOMADO_MEDIDA = { 'brazo|Londres|430x190x110': ['1P'] };
+
+// Modelos en los que hay que decir si es la tapa o la base
+const CON_PIEZA = ['pasta|Luxe','pasta|Niza','pasta|Roma','brazo|Niza','panettone|Turín','coca|Roma','turron|Niza'];
+// Formatos en los que el propio modelo ya dice la pieza
+const BASE_DE_TAPA = { 'catering|Tapas': 'Bases', 'ensaimada|Tapa': 'Base', 'roscones|Tapa Roma': 'Base Roma', 'roscones|Tapa Niza': 'Base Niza' };
+const COLORES_FONDO = ['Blanco','Negro','Oro','Otro color'];
+const BASE_MENOS_MM = 5;   // la base mide esto menos de largo y de ancho, para que entre la tapa
 const EMPAQUETADO_OPCIONES = ['Goma + caja','Retractilado','Retractilado + caja'];
 
 // Tipos de ventana según el formato
@@ -1682,8 +1858,6 @@ function crearTarjetaProducto() {
 
   const formatosHTML = FORMATOS.map(([v, l]) =>
     `<div class="chip${v === 'troquel' ? ' chip-troquel' : ''}" data-value="${v}" onclick="setFormato(${pid}, this, '${v}')">${v === 'troquel' ? '✂️ ' : ''}${l}${v === 'troquel' ? ' (aún no existe)' : ''}</div>`).join('');
-  const tintasHTML = lado => [1,2,3,4,5].map(n =>
-    `<button type="button" class="tinta-btn" data-n="${n}" onclick="setNumTintasProducto(${pid}, this, ${n}, '${lado}')">${n}</button>`).join('');
 
   card.innerHTML = `
     <div class="producto-card-header">
@@ -1693,7 +1867,9 @@ function crearTarjetaProducto() {
       </button>
     </div>
 
-    <div class="field">
+    <div class="p-base-resumen"><b></b><span></span> <a href="#" onclick="this.closest('.producto-card').classList.toggle('ver-acabados');return false;">Cambiar acabados y ventana</a></div>
+
+    <div class="field p-formato-campo">
       <label>Formato <span class="req">*</span></label>
       <div class="chip-group p-formato-group">${formatosHTML}</div>
     </div>
@@ -1708,7 +1884,19 @@ function crearTarjetaProducto() {
       <input type="text" class="p-troquel-nombre" maxlength="80" placeholder="Ej: Caja tarta con solapa 30×30" oninput="this.classList.remove('error')">
     </div>
 
-    <div class="field">
+    <div class="field p-pieza-wrap" style="display:none;margin-top:14px">
+      <label>¿Tapa o base? <span class="req">*</span></label>
+      <div class="chip-group p-pieza-group">${['Tapa','Base'].map(o => `<div class="chip" onclick="elegirPieza(${pid}, this)">${o}</div>`).join('')}</div>
+    </div>
+
+    <div class="field p-base-wrap" style="display:none">
+      <label>Base en fondo seco para esta tapa <span class="req">*</span></label>
+      <div class="chip-group p-base-group">${COLORES_FONDO.concat('Sin base').map(o => `<div class="chip" onclick="elegirBase(${pid}, this)">${o}</div>`).join('')}</div>
+      <input type="text" class="p-base-color" maxlength="40" placeholder="Escribe el color de la base" style="display:none;margin-top:8px" oninput="colorBase(${pid})">
+      <p class="field-hint">Al elegir un color se añade solo el producto «base»: mismas cantidades y ${BASE_MENOS_MM} mm menos de largo y de ancho. Puedes revisarlo y cambiarlo.</p>
+    </div>
+
+    <div class="field" style="margin-top:22px">
       <label>Acabado de cartón <span class="req">*</span></label>
       <div class="sino-group p-carton-group">${botonesHTML(pid, 'carton', CARTON_OPCIONES)}</div>
     </div>
@@ -1736,29 +1924,31 @@ function crearTarjetaProducto() {
     <div class="field-divider"></div>
 
     <!-- TINTAS: CARA Y DORSO -->
-    <div class="tecnico-bloque">
+    <div class="field p-fondo-wrap" style="display:none">
+      <label>Impresión de la base <span class="req">*</span></label>
+      <div class="chip-group p-fondo-group">${['Con tintas'].concat(COLORES_FONDO).map(o => `<div class="chip" onclick="elegirFondo(${pid}, this)">${o === 'Con tintas' || o === 'Otro color' ? o : 'Fondo seco ' + o.toLowerCase()}</div>`).join('')}</div>
+      <input type="text" class="p-fondo-color" maxlength="40" placeholder="Escribe el color del fondo seco" style="display:none;margin-top:8px">
+    </div>
+
+    <div class="tecnico-bloque p-tintas-bloque">
       <span class="tecnico-bloque-label">Tintas <span class="req">*</span></span>
-      <p class="tintas-ayuda">Cara: elige cuántas tintas lleva (mínimo 1, máximo 5). Dorso: solo si lleva tintas; si no eliges ninguna, el dorso va sin tintas (toca otra vez el número para quitarlo).</p>
-      <div class="tintas-lado">
-        <span class="tintas-lado-nombre">Cara</span>
-        <div class="tintas-group tintas-num p-tintas-cara">${tintasHTML('cara')}</div>
-      </div>
-      <div class="p-tintas-detalle-cara" style="display:none; margin:0 0 12px">
-        <div class="p-tintas-filas-cara"></div>
-      </div>
-      <div class="tintas-lado">
-        <span class="tintas-lado-nombre">Dorso<br><small style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--gray-mid)">opcional</small></span>
-        <div class="tintas-group tintas-num p-tintas-dorso">${tintasHTML('dorso')}</div>
-      </div>
-      <div class="p-tintas-detalle-dorso" style="display:none; margin:0">
-        <div class="p-tintas-filas-dorso"></div>
+      <div class="tintas-cols">${['cara','dorso'].map(lado => `
+        <div class="tintas-col">
+          <div class="tintas-col-cab">${lado === 'cara' ? 'Cara' : 'Dorso'}</div>
+          <div class="tintas-num-sel">
+            <select class="p-num-${lado}" aria-label="Número de tintas ${lado}" onchange="setTintas(${pid}, '${lado}')">
+              <option value="">${lado === 'cara' ? '¿Cuántas? *' : 'Sin tintas'}</option>${[1,2,3,4,5].map(n => `<option value="${n}">${n} ${n === 1 ? 'tinta' : 'tintas'}</option>`).join('')}
+            </select>
+          </div>
+          <div class="p-tintas-filas-${lado}"></div>
+        </div>`).join('')}
       </div>
     </div>
 
     <div class="field-divider"></div>
 
     <!-- BARNIZADO -->
-    <div class="tecnico-bloque">
+    <div class="tecnico-bloque p-acabado">
       <span class="tecnico-bloque-label">Barnizado</span>
       <div class="tecnico-row">
         <div>
@@ -1773,11 +1963,12 @@ function crearTarjetaProducto() {
       <div class="field p-barniz-tipo-wrap" style="display:none; margin-top:10px; margin-bottom:0">
         <label>Acabado <span class="req">*</span></label>
         <div class="sino-group p-barniz-tipo">${botonesHTML(pid, 'acabado', ACABADOS)}</div>
+        <div class="p-barniz-otro-wrap otro-wrap" style="display:none"><button type="button" class="btn-otro-acabado" onclick="otroAcabado(${pid}, 'barniz')">Otro acabado en el dorso</button><span class="otro-aviso"></span></div>
       </div>
     </div>
 
     <!-- PLASTIFICADO -->
-    <div class="tecnico-bloque">
+    <div class="tecnico-bloque p-acabado">
       <span class="tecnico-bloque-label">Plastificado</span>
       <div class="tecnico-row">
         <div>
@@ -1792,11 +1983,12 @@ function crearTarjetaProducto() {
       <div class="field p-plast-tipo-wrap" style="display:none; margin-top:10px; margin-bottom:0">
         <label>Acabado <span class="req">*</span></label>
         <div class="sino-group p-plast-tipo">${botonesHTML(pid, 'acabado', ACABADOS)}</div>
+        <div class="p-plast-otro-wrap otro-wrap" style="display:none"><button type="button" class="btn-otro-acabado" onclick="otroAcabado(${pid}, 'plast')">Otro acabado en el dorso</button><span class="otro-aviso"></span></div>
       </div>
     </div>
 
     <!-- CONTRAENCOLADO -->
-    <div class="tecnico-bloque">
+    <div class="tecnico-bloque p-acabado">
       <span class="tecnico-bloque-label">Contraencolado</span>
       <div class="tecnico-row" style="grid-template-columns:1fr 1fr">
         <div>
@@ -1810,21 +2002,24 @@ function crearTarjetaProducto() {
       </div>
     </div>
 
-    <div class="field">
+    <!-- ALTO BRILLO: Sí/No y, si es Sí, un botón para añadir también el dorso -->
+    <div class="field p-acabado">
       <label>Alto brillo <span class="req">*</span></label>
       <div class="sino-group p-alto-brillo">${botonesHTML(pid, 'altobrillo', ['Sí','No'])}</div>
+      <div class="sino-group p-alto-lado" style="display:none; margin-top:8px">${botonesHTML(pid, 'altolado', ['Cara','Dorso','Cara - dorso'])}</div>
     </div>
 
     <div class="field">
       <label>Engomado <span class="req">*</span></label>
       <div class="chip-group p-engomado-group">${ENGOMADO_OPCIONES.map(o => `<div class="chip" onclick="toggleChip(this,'engomado')">${o}</div>`).join('')}</div>
+      <p class="field-hint p-engomado-nota" style="display:none"><span></span> <a href="#" onclick="verTodoEngomado(${pid});return false;" style="color:var(--red)">Ver todas las opciones</a></p>
     </div>
 
-    <div class="field">
+    <div class="field p-acabado">
       <label>Ventana <span class="req">*</span></label>
       <div class="sino-group p-ventana">${botonesHTML(pid, 'ventana', ['Sí','No'])}</div>
     </div>
-    <div class="field p-ventana-tipo-wrap" style="display:none">
+    <div class="field p-ventana-tipo-wrap p-acabado" style="display:none">
       <label>Tipo de ventana <span class="req">*</span></label>
       <div class="chip-group p-ventana-tipo"></div>
     </div>
@@ -1854,6 +2049,191 @@ function setFormato(pid, el, valor) {
   cardF.querySelector('.p-troquel-wrap').style.display = valor === 'troquel' ? 'block' : 'none';
   if (valor !== 'troquel') cardF.querySelector('.p-troquel-nombre').value = '';
   actualizarVentanaTipo(document.getElementById(`producto-${pid}`));
+  actualizarCaja(cardF);
+}
+
+// ── TAPA / BASE Y ENGOMADO SEGÚN LA CAJA ────────────────
+const formatoDe = card => card.querySelector('.p-formato-group .chip.active')?.dataset.value || '';
+const modeloDe = card => card.querySelector('.modelo-btn.active .modelo-name')?.textContent || '';
+const chipDe = (card, sel) => card.querySelector(sel + ' .chip.active')?.textContent.trim() || '';
+const pideTipoPieza = card => CON_PIEZA.includes(formatoDe(card) + '|' + modeloDe(card));
+function piezaDe(card) {
+  if (pideTipoPieza(card)) return chipDe(card, '.p-pieza-group');
+  if (!['catering','ensaimada','roscones'].includes(formatoDe(card))) return '';
+  return /^Tapa/.test(modeloDe(card)) ? 'Tapa' : /^Base/.test(modeloDe(card)) ? 'Base' : '';
+}
+function activarChip(card, sel, chip) {
+  card.querySelectorAll(sel + ' .chip').forEach(c => c.classList.toggle('active', c === chip));
+  card.querySelector(sel).classList.remove('error');
+}
+// Chip de la lista de colores (en la base se muestran como «Fondo seco negro»)
+const colorElegido = (card, sel) => {
+  const i = Array.from(card.querySelectorAll(sel + ' .chip')).findIndex(c => c.classList.contains('active'));
+  const lista = sel === '.p-fondo-group' ? ['Con tintas'].concat(COLORES_FONDO) : COLORES_FONDO.concat('Sin base');
+  return i < 0 ? '' : lista[i];
+};
+// Color del fondo seco de una base ('' si va impresa o no se ha elegido)
+function fondoDe(card) {
+  if (piezaDe(card) !== 'Base') return '';
+  const c = colorElegido(card, '.p-fondo-group');
+  if (!c || c === 'Con tintas') return '';
+  return c === 'Otro color' ? card.querySelector('.p-fondo-color').value.trim() : c;
+}
+
+// Se llama al cambiar formato, modelo o pieza
+function actualizarCaja(card) {
+  if (!pideTipoPieza(card)) activarChip(card, '.p-pieza-group', null);
+  card.querySelector('.p-pieza-wrap').style.display = pideTipoPieza(card) ? 'block' : 'none';
+  const pieza = piezaDe(card);
+
+  // La tapa ofrece su base. Si deja de ser la misma tapa, se quita la base que se añadió sola
+  const clave = pieza === 'Tapa' ? formatoDe(card) + '|' + modeloDe(card) : '';
+  if (card.dataset.tapaClave !== clave) {
+    quitarBaseVinculada(card);
+    activarChip(card, '.p-base-group', null);
+    card.querySelector('.p-base-color').style.display = 'none';
+    card.querySelector('.p-base-color').value = '';
+    card.dataset.tapaClave = clave;
+  }
+  card.querySelector('.p-base-wrap').style.display = pieza === 'Tapa' ? 'block' : 'none';
+
+  if (pieza !== 'Base') {
+    activarChip(card, '.p-fondo-group', null);
+    card.querySelector('.p-fondo-color').value = '';
+  }
+  card.querySelector('.p-fondo-wrap').style.display = pieza === 'Base' ? 'block' : 'none';
+  pintarFondo(card);
+  aplicarEngomado(card);
+}
+function pintarFondo(card) {
+  const c = piezaDe(card) === 'Base' ? colorElegido(card, '.p-fondo-group') : '';
+  card.querySelector('.p-fondo-color').style.display = c === 'Otro color' ? 'block' : 'none';
+  card.querySelector('.p-tintas-bloque').style.display = (c && c !== 'Con tintas') ? 'none' : '';
+}
+function elegirPieza(pid, chip) {
+  const card = document.getElementById(`producto-${pid}`);
+  activarChip(card, '.p-pieza-group', chip);
+  actualizarCaja(card);
+}
+function elegirFondo(pid, chip) {
+  const card = document.getElementById(`producto-${pid}`);
+  activarChip(card, '.p-fondo-group', chip);
+  pintarFondo(card);
+}
+
+// En la tapa: «Blanco / Negro / Oro / Otro color» añade la base; «Sin base» la quita
+function elegirBase(pid, chip) {
+  const tapa = document.getElementById(`producto-${pid}`);
+  activarChip(tapa, '.p-base-group', chip);
+  const color = colorElegido(tapa, '.p-base-group');
+  tapa.querySelector('.p-base-color').style.display = color === 'Otro color' ? 'block' : 'none';
+  if (color === 'Sin base') { quitarBaseVinculada(tapa); return; }
+  const base = baseDe(tapa) || crearBaseVinculada(tapa);
+  const n = ['Con tintas'].concat(COLORES_FONDO).indexOf(color);
+  activarChip(base, '.p-fondo-group', base.querySelectorAll('.p-fondo-group .chip')[n]);
+  pintarFondo(base);
+  colorBase(pid);
+}
+function colorBase(pid) {
+  const tapa = document.getElementById(`producto-${pid}`), base = baseDe(tapa);
+  tapa.querySelector('.p-base-color').classList.remove('error');
+  if (base && colorElegido(tapa, '.p-base-group') === 'Otro color') base.querySelector('.p-fondo-color').value = tapa.querySelector('.p-base-color').value;
+  if (base) pintarResumenBase(base);
+}
+// Cabecera de una base añadida desde su tapa (no se repiten las preguntas ya contestadas)
+function pintarResumenBase(base) {
+  base.classList.add('base-vinculada');
+  const color = fondoDe(base), r = base.querySelector('.p-base-resumen');
+  r.querySelector('b').textContent = [FORMATO_LABEL[formatoDe(base)], modeloDe(base), pideTipoPieza(base) ? 'Base' : ''].filter(Boolean).join(' · ') +
+    (color ? ' · Fondo seco ' + color.toLowerCase() : '');
+  r.querySelector('span').textContent = `La caja y el color se eligen en la tapa. Medidas con ${BASE_MENOS_MM} mm menos de largo y ancho. Revisa lo demás.`;
+}
+function baseDe(tapa) { return tapa.dataset.baseId ? document.getElementById('producto-' + tapa.dataset.baseId) : null; }
+function crearBaseVinculada(tapa) {
+  const formato = formatoDe(tapa), modelo = modeloDe(tapa);
+  const base = crearTarjetaProducto();
+  tapa.after(base);
+  const pid = Number(base.dataset.pid);
+  setFormato(pid, base.querySelector(`.p-formato-group .chip[data-value="${formato}"]`), formato);
+  const modeloBase = BASE_DE_TAPA[formato + '|' + modelo] || modelo;
+  Array.from(base.querySelectorAll('.modelo-btn')).find(b => b.querySelector('.modelo-name').textContent === modeloBase)?.click();
+  if (pideTipoPieza(base)) elegirPieza(pid, base.querySelectorAll('.p-pieza-group .chip')[1]);
+  ['.p-barniz-anverso','.p-barniz-reverso','.p-plast-anverso','.p-plast-reverso','.p-alto-brillo','.p-ventana']
+    .forEach(sel => marcarSiNo(base, sel, 'No'));
+  tapa.dataset.baseId = pid;
+  base.dataset.tapaId = tapa.dataset.pid;
+  sincronizarBase(tapa);
+  renumerarProductos();
+  return base;
+}
+function marcarSiNo(card, sel, valor) {
+  Array.from(card.querySelectorAll(sel + ' .sino-btn')).find(b => b.textContent.trim() === valor)?.click();
+}
+// Copia de la tapa a su base lo que el comercial no haya cambiado a mano en la base
+function sincronizarBase(tapa) {
+  const base = baseDe(tapa);
+  if (!base) return;
+  const manual = k => base.dataset['m' + k] === '1';
+  ['largo','ancho','alto','cantidad'].forEach(k => {
+    if (manual(k)) return;
+    const v = tapa.querySelector('.p-' + k).value;
+    const resta = (k === 'largo' || k === 'ancho');
+    base.querySelector('.p-' + k).value = !resta ? v : (Number(v) > BASE_MENOS_MM ? Number(v) - BASE_MENOS_MM : '');
+  });
+  [['carton','.p-carton-group'], ['contra','.p-contra-sino'], ['espesor','.p-contra-espesor']].forEach(([k, sel]) => {
+    const v = tapa.querySelector(sel + ' .sino-btn.active')?.textContent.trim();
+    if (v && !manual(k)) marcarSiNo(base, sel, v);
+  });
+  const emp = chipDe(tapa, '.p-empaquetado-group');
+  if (emp && !manual('empaquetado') && chipDe(base, '.p-empaquetado-group') !== emp) {
+    activarChip(base, '.p-empaquetado-group', Array.from(base.querySelectorAll('.p-empaquetado-group .chip')).find(c => c.textContent.trim() === emp));
+  }
+  aplicarEngomado(base);
+}
+function quitarBaseVinculada(tapa) {
+  const base = baseDe(tapa);
+  delete tapa.dataset.baseId;
+  if (base) { base.remove(); renumerarProductos(); }
+}
+['input','click'].forEach(tipo => document.addEventListener(tipo, e => {
+  const card = e.target.closest?.('.producto-card');
+  if (!card) return;
+  if (tipo === 'input' && e.target.matches('.p-largo, .p-ancho, .p-alto')) aplicarEngomado(card);
+  // Lo que se toca a mano en una base deja de copiarse de la tapa
+  if (e.isTrusted && card.dataset.tapaId) {
+    ['largo','ancho','alto','cantidad'].forEach(k => { if (tipo === 'input' && e.target.matches('.p-' + k)) card.dataset['m' + k] = '1'; });
+    if (tipo === 'click') [['carton','.p-carton-group'], ['contra','.p-contra-sino'], ['espesor','.p-contra-espesor'], ['empaquetado','.p-empaquetado-group']]
+      .forEach(([k, sel]) => { if (e.target.closest(sel)) card.dataset['m' + k] = '1'; });
+  }
+  if (card.dataset.baseId) setTimeout(() => sincronizarBase(card), 0);
+}));
+
+// Opciones de engomado que corresponden a la caja (null = todas)
+function reglaEngomado(card) {
+  const f = formatoDe(card), m = modeloDe(card), p = pideTipoPieza(card) ? piezaDe(card) : '';
+  const medida = ['.p-largo','.p-ancho','.p-alto'].map(s => Number(card.querySelector(s).value)).join('x');
+  return ENGOMADO_MEDIDA[`${f}|${m}|${medida}`] || ENGOMADO_REGLAS[`${f}|${m}|${p}`] || ENGOMADO_REGLAS[`${f}|${m}`] || ENGOMADO_REGLAS[f] || null;
+}
+function aplicarEngomado(card) {
+  const regla = reglaEngomado(card), grupo = card.querySelector('.p-engomado-group');
+  const nueva = regla ? formatoDe(card) + '|' + regla.join(',') : '';
+  const cambia = (card.dataset.engRegla || '') !== nueva;
+  if (cambia) {
+    card.dataset.engRegla = nueva;
+    delete card.dataset.engTodo;
+    grupo.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', !!regla && regla.length === 1 && c.textContent.trim() === regla[0]));
+    if (regla && regla.length === 1) grupo.classList.remove('error');
+  }
+  const filtrar = regla && !card.dataset.engTodo;
+  grupo.querySelectorAll('.chip').forEach(c => { c.style.display = (!filtrar || regla.includes(c.textContent.trim())) ? '' : 'none'; });
+  const nota = card.querySelector('.p-engomado-nota');
+  nota.style.display = filtrar ? 'block' : 'none';
+  if (filtrar) nota.querySelector('span').textContent = regla.length === 1 ? 'Marcado según el modelo de caja.' : 'Elige una de las opciones de este modelo.';
+}
+function verTodoEngomado(pid) {
+  const card = document.getElementById(`producto-${pid}`);
+  card.dataset.engTodo = '1';
+  aplicarEngomado(card);
 }
 
 // Tipo de ventana: solo si Ventana = Sí y el formato tiene tipos (turrón, roscón, pasta)
@@ -1880,7 +2260,13 @@ function anadirProducto() {
   const container = document.getElementById('productos-container');
   const card = crearTarjetaProducto();
   container.appendChild(card);
-  card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  // el producto nuevo se abre desde su principio (se espera a que la página se acomode)
+  setTimeout(() => {
+    // se deja libre la cabecera fija (barra, progreso y pestañas) para que se vea desde «Producto N»
+    let fijo = 0;
+    document.querySelectorAll('body *').forEach(e => { const s = getComputedStyle(e).position; if (s === 'sticky' || s === 'fixed') { const r = e.getBoundingClientRect(); if (r.top < 5 && r.bottom < 300 && r.height > 0) fijo = Math.max(fijo, r.bottom); } });
+    window.scrollTo({ top: Math.max(0, card.getBoundingClientRect().top + window.scrollY - fijo - 12), behavior: window.__sinAnimar ? 'auto' : 'smooth' });
+  }, 60);
 }
 
 function eliminarProducto(pid) {
@@ -1891,13 +2277,20 @@ function eliminarProducto(pid) {
     alert('Debe haber al menos un producto en el pedido.');
     return;
   }
+  // Si era la base de una tapa, la tapa pasa a «Sin base»; si era la tapa, su base queda suelta
+  const tapa = card.dataset.tapaId && document.getElementById('producto-' + card.dataset.tapaId);
+  if (tapa) { delete tapa.dataset.baseId; activarChip(tapa, '.p-base-group', tapa.querySelector('.p-base-group .chip:last-child')); tapa.querySelector('.p-base-color').style.display = 'none'; }
+  const base = baseDe(card);
+  if (base) { delete base.dataset.tapaId; base.classList.remove('base-vinculada'); }
   card.remove();
   renumerarProductos();
 }
 
 function renumerarProductos() {
-  document.querySelectorAll('.producto-card').forEach((card, i) => {
-    card.querySelector('.producto-card-title').textContent = `Producto ${i + 1}`;
+  const cards = Array.from(document.querySelectorAll('.producto-card'));
+  cards.forEach((card, i) => {
+    const t = cards.findIndex(c => c.dataset.pid === card.dataset.tapaId);
+    card.querySelector('.producto-card-title').textContent = `Producto ${i + 1}` + (t >= 0 ? ` · Base del producto ${t + 1}` : '');
   });
 }
 
@@ -1914,65 +2307,73 @@ function updateModelosProducto(pid, formato) {
     const btn = document.createElement('button');
     btn.className = 'modelo-btn';
     btn.type = 'button';
-    btn.innerHTML = `<span class="modelo-icon">📦</span><span class="modelo-name">${nombre}</span>`;
+    btn.innerHTML = `<span class="modelo-icon">📦</span><span class="modelo-name${nombre.length > 9 ? ' modelo-largo' : ''}">${nombre}</span>`;
     btn.onclick = function() {
       grid.querySelectorAll('.modelo-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       grid.classList.remove('error');
+      actualizarCaja(card);
     };
     grid.appendChild(btn);
   });
   panel.classList.add('visible');
 }
 
-// Tintas por producto
-function setNumTintasProducto(pid, el, num, lado) {
+// Tintas por producto: se ajustan las líneas al número elegido, sin perder lo ya escrito
+function setTintas(pid, lado) {
   const card = document.getElementById(`producto-${pid}`);
-  const grupo = card.querySelector('.p-tintas-' + lado);
-  const yaActivo = el.classList.contains('active');
-  grupo.querySelectorAll('.tinta-btn').forEach(b => b.classList.remove('active'));
-  grupo.classList.remove('error');
+  const num = Number(card.querySelector('.p-num-' + lado).value);
   const filas = card.querySelector('.p-tintas-filas-' + lado);
-  filas.innerHTML = '';
-  // Dorso es opcional: tocar el número elegido otra vez lo quita
-  if (lado === 'dorso' && yaActivo) {
-    card.querySelector('.p-tintas-detalle-dorso').style.display = 'none';
-    return;
-  }
-  el.classList.add('active');
-  for (let i = 1; i <= num; i++) filas.appendChild(crearFilaTinta(i));
-  card.querySelector('.p-tintas-detalle-' + lado).style.display = num > 0 ? 'block' : 'none';
+  while (filas.children.length > num) filas.lastElementChild.remove();
+  while (filas.children.length < num) filas.appendChild(crearFilaTinta(filas.children.length + 1));
 }
 
 function crearFilaTinta(n) {
   const fila = document.createElement('div');
-  fila.className = 'tinta-fila';
-  const num = document.createElement('div');
-  num.className = 'tinta-num';
-  num.textContent = n;
-  const tipoGroup = document.createElement('div');
-  tipoGroup.className = 'tinta-tipo-group';
+  fila.className = 'tinta-linea';
+  const num = document.createElement('span');
+  num.textContent = 'Tinta ' + n;
+  const tipo = document.createElement('select');
+  tipo.className = 'tinta-tipo';
+  tipo.setAttribute('aria-label', 'Tipo de la tinta ' + n);
+  [['', 'Tipo…'], ['CMYK', 'CMYK'], ['Pantone', 'Pantone']].forEach(([v, t]) => tipo.add(new Option(t, v)));
+  tipo.options[0].disabled = true; tipo.options[0].hidden = true;   // «Tipo…» es solo el rótulo, como «Referencia»: no se puede elegir
+  tipo.value = ''; tipo.classList.add('vacio');
   const ref = document.createElement('input');
   ref.type = 'text';
   ref.className = 'tinta-ref';
-  ref.placeholder = 'Referencia (opcional)';
-  ['CMYK','Pantone'].forEach(tipo => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'tinta-tipo-btn';
-    btn.textContent = tipo;
-    btn.onclick = function() {
-      tipoGroup.querySelectorAll('.tinta-tipo-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      ref.placeholder = tipo === 'Pantone' ? 'Ej: Rosa, Azul marino, Dorado...' : 'Referencia (opcional)';
-      tipo === 'Pantone' ? ref.classList.add('pantone-active') : ref.classList.remove('pantone-active');
-    };
-    tipoGroup.appendChild(btn);
-  });
-  fila.appendChild(num);
-  fila.appendChild(tipoGroup);
-  fila.appendChild(ref);
+  ref.placeholder = 'Referencia';
+  tipo.onchange = () => { tipo.classList.toggle('vacio', !tipo.value); ref.placeholder = tipo.value === 'Pantone' ? 'Color Pantone' : 'Referencia'; };
+  fila.append(num, tipo, ref);
   return fila;
+}
+
+// «Otro acabado en el dorso»: solo hay dos acabados, así que el dorso lleva el que no se eligió en la cara
+const opuestoAcabado = t => t === ACABADOS[0] ? ACABADOS[1] : t === ACABADOS[1] ? ACABADOS[0] : '';
+function tipoDorsoOtro(card, k) {
+  if (card.dataset[k + 'Otro'] !== '1') return '';
+  const si = lado => card.querySelector('.p-' + k + '-' + lado + ' .sino-btn.active')?.textContent.trim() === 'Sí';
+  return si('anverso') && si('reverso') ? opuestoAcabado(card.querySelector('.p-' + k + '-tipo .sino-btn.active')?.textContent.trim() || '') : '';
+}
+function actualizarOtro(card, k) {
+  const si = lado => card.querySelector('.p-' + k + '-' + lado + ' .sino-btn.active')?.textContent.trim() === 'Sí';
+  const ambos = si('anverso') && si('reverso');
+  if (!ambos) delete card.dataset[k + 'Otro'];
+  const wrap = card.querySelector('.p-' + k + '-otro-wrap'); if (!wrap) return;
+  const cara = card.querySelector('.p-' + k + '-tipo .sino-btn.active')?.textContent.trim() || '';
+  const activo = card.dataset[k + 'Otro'] === '1' && !!cara;
+  if (!cara) delete card.dataset[k + 'Otro'];
+  wrap.style.display = ambos ? 'flex' : 'none';
+  const bt = wrap.querySelector('button'); bt.classList.toggle('on', activo);
+  bt.textContent = activo ? 'Dorso igual que la cara' : 'Otro acabado en el dorso';
+  wrap.querySelector('.otro-aviso').innerHTML = activo ? '<b>Cara:</b> ' + cara + ' · <b>Dorso:</b> ' + opuestoAcabado(cara) : '';
+}
+function otroAcabado(pid, k) {
+  const card = document.getElementById('producto-' + pid);
+  const grupo = card.querySelector('.p-' + k + '-tipo');
+  if (!grupo.querySelector('.sino-btn.active')) { grupo.classList.add('error'); return; }   // primero el acabado de la cara
+  if (card.dataset[k + 'Otro'] === '1') delete card.dataset[k + 'Otro']; else card.dataset[k + 'Otro'] = '1';
+  actualizarOtro(card, k);
 }
 
 // Sí/No genérico — maneja barniz, plast, contra, ventana + mostrar/ocultar tipo
@@ -1994,10 +2395,21 @@ function setSiNo(el, pid, grupo) {
     const reversoSi = card.querySelector('.p-plast-reverso .sino-btn.active')?.textContent.trim() === 'Sí';
     card.querySelector('.p-plast-tipo-wrap').style.display = (anversoSi || reversoSi) ? 'block' : 'none';
   }
+  ['barniz', 'plast'].forEach(k => actualizarOtro(card, k));
   if (grupo === 'contra') {
     card.querySelector('.p-contra-espesor-wrap').style.display = (valor === 'Sí') ? 'block' : 'none';
   }
   if (grupo === 'ventana') actualizarVentanaTipo(card);
+  if (grupo === 'altobrillo') actualizarAlto(card);
+}
+
+// Alto brillo: Sí/No y, solo si es Sí, dónde va (a veces solo el dorso, porque la cara va plastificada)
+function actualizarAlto(card) {
+  const si = card.querySelector('.p-alto-brillo .sino-btn.active')?.textContent.trim() === 'Sí';
+  const g = card.querySelector('.p-alto-lado'); if (!g) return;
+  g.style.display = si ? 'flex' : 'none';
+  if (!si) g.querySelectorAll('.sino-btn').forEach(b => b.classList.remove('active'));
+  g.classList.remove('error');
 }
 
 // Muestra (Repetición / Cambio / Nuevo)
@@ -2088,7 +2500,7 @@ function updateProgress() {
   const s3done = primerProducto &&
                  primerProducto.querySelector('.p-formato-group .chip.active') &&
                  primerProducto.querySelector('.p-carton-group .sino-btn.active') &&
-                 primerProducto.querySelector('.tinta-btn.active') &&
+                 primerProducto.querySelector('.p-num-cara').value &&
                  document.getElementById('entrega').value.trim();
 
   const briefOculto = document.getElementById('seccion-5-briefing').style.display === 'none';
@@ -2112,6 +2524,21 @@ function updateProgress() {
   fill.style.width = pct + '%';
   fill.style.background = activeStep === 4 ? 'var(--success)' : 'var(--red)';
 }
+
+// Los textos de la barra de arriba llevan a su parte del formulario
+function irAPaso(n) {
+  let el = document.getElementById(['', 'sec-cliente', 'sec-tipo', 'sec-productos', 'seccion-5-briefing'][n]);
+  if (!el || el.style.display === 'none' || !el.offsetParent) el = document.getElementById(n === 4 ? 'sec-entrega' : 'sec-cliente');   // sin apartado de diseño: se va a entrega
+  let fijo = 0;
+  document.querySelectorAll('body *').forEach(e => {
+    const p = getComputedStyle(e).position;
+    if (p !== 'sticky' && p !== 'fixed') return;
+    const r = e.getBoundingClientRect();
+    if (r.top < 5 && r.bottom < 300 && r.height > 0) fijo = Math.max(fijo, r.bottom);
+  });
+  window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - fijo - 12), behavior: window.__sinAnimar ? 'auto' : 'smooth' });
+}
+document.querySelectorAll('.step-label').forEach((l, i) => l.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); irAPaso(i + 1); } }));
 
 window.addEventListener('scroll', updateProgress, { passive: true });
 ['cliente','comercial','fecha-entrega'].forEach(id => {
@@ -2201,7 +2628,8 @@ function validarFormulario() {
   document.querySelectorAll('.tipo-btn-sm').forEach(b => b.classList.toggle('error-outline', !muestraOk));
 
   // ── SECCIÓN 3: Productos — todos los campos obligatorios ──
-  const cards = document.querySelectorAll('.producto-card');
+  // En una repetición sin cambios los productos son los ya guardados: no se vuelven a comprobar
+  const cards = respuestaRepeticion() === 'Sin cambios' && modoPedido.datos ? [] : document.querySelectorAll('.producto-card');
   cards.forEach(card => {
     const marcar = (sel, valido) => {
       card.querySelector(sel).classList.toggle('error', !valido);
@@ -2224,8 +2652,19 @@ function validarFormulario() {
     // Cartón
     marcar('.p-carton-group', !!activo('.p-carton-group'));
 
-    // Tintas
-    marcar('.p-tintas-cara', !!card.querySelector('.p-tintas-cara .tinta-btn.active'));
+    // Tapa / base
+    if (pideTipoPieza(card)) marcar('.p-pieza-group', !!chipDe(card, '.p-pieza-group'));
+    if (piezaDe(card) === 'Tapa') {
+      marcar('.p-base-group', !!chipDe(card, '.p-base-group'));
+      if (colorElegido(card, '.p-base-group') === 'Otro color') marcar('.p-base-color', !!card.querySelector('.p-base-color').value.trim());
+    }
+    if (piezaDe(card) === 'Base') {
+      marcar('.p-fondo-group', !!chipDe(card, '.p-fondo-group'));
+      if (colorElegido(card, '.p-fondo-group') === 'Otro color') marcar('.p-fondo-color', !!fondoDe(card));
+    }
+
+    // Tintas (una base en fondo seco no las necesita)
+    marcar('.p-num-cara', !!fondoDe(card) || !!card.querySelector('.p-num-cara').value);
     // (el dorso es opcional: sin número = sin tintas)
 
     // Medidas
@@ -2265,6 +2704,7 @@ function validarFormulario() {
 
     // Alto brillo
     marcar('.p-alto-brillo', !!activo('.p-alto-brillo'));
+    if (activo('.p-alto-brillo') === 'Sí') marcar('.p-alto-lado', !!activo('.p-alto-lado'));
 
     // Engomado
     marcar('.p-engomado-group', !!card.querySelector('.p-engomado-group .chip.active'));
@@ -2291,7 +2731,17 @@ function validarFormulario() {
   // ── SECCIÓN 5: Briefing de diseño — solo obligatoria si es visible (Muestra ≠ Repetición) ──
   const seccion5Visible = document.getElementById('seccion-5-briefing').style.display !== 'none';
 
-  if (seccion5Visible) {
+  const enRepeticion = document.getElementById('seccion-5-briefing').classList.contains('rep');
+  if (enRepeticion) {
+    // Opcional, pero si se marca qué cambia hay que describirlo (y al revés)
+    const marcado = !!document.querySelector('#cambios-tipo .chip.active'), texto = document.getElementById('cambios-texto');
+    const faltaTipo = !!texto.value.trim() && !marcado, faltaTexto = marcado && !texto.value.trim();
+    document.getElementById('cambios-tipo').classList.toggle('error', faltaTipo);
+    texto.classList.toggle('error', faltaTexto);
+    if (faltaTipo || faltaTexto) ok = false;
+  }
+
+  if (seccion5Visible && !enRepeticion) {
     const tipoTrabajoOk = !!document.querySelector('.tipo-btn.active');
     showErr('err-tipo', !tipoTrabajoOk);
     if (!tipoTrabajoOk) ok = false;
@@ -2302,16 +2752,14 @@ function validarFormulario() {
       refInput.classList.toggle('error', !refOk);
       if (!refOk) ok = false;
 
-      const cambiosSel = !!document.querySelector('#cambios-sino .sino-btn.active');
-      document.getElementById('cambios-sino').classList.toggle('error', !cambiosSel);
+      const cambiosSel = !!document.querySelector('#cambios-tipo .chip.active');
+      document.getElementById('cambios-tipo').classList.toggle('error', !cambiosSel);
       if (!cambiosSel) ok = false;
 
-      if (document.getElementById('bloque-modificar').style.display === 'block') {
-        const cambioTextarea = document.getElementById('cambios-texto');
-        const cambioOk = !!cambioTextarea.value.trim();
-        cambioTextarea.classList.toggle('error', !cambioOk);
-        if (!cambioOk) ok = false;
-      }
+      const cambioTextarea = document.getElementById('cambios-texto');
+      const cambioOk = !!cambioTextarea.value.trim();
+      cambioTextarea.classList.toggle('error', !cambioOk);
+      if (!cambioOk) ok = false;
 
       // Notas adicionales — opcional, sin validación
     }
@@ -2334,7 +2782,12 @@ function validarFormulario() {
       const sel = document.querySelector('#bm-sino .sino-btn.active');
       document.getElementById('bm-sino').classList.toggle('error', !sel);
       if (!sel) ok = false;
-      necesitaTexto = !!sel && sel.textContent.trim() === 'Con cambios';
+      necesitaTexto = false;   // en una repetición los cambios se anotan solos
+      if (ok && respuestaRepeticion() === 'Con cambios' && modoPedido.base && !cambiosRepeticion()) {
+        document.getElementById('bm-sino').classList.add('error');
+        ok = false;
+        alert('Has marcado «Con cambios», pero no hay nada distinto.\n\nCambia lo que haga falta o marca «Sin cambios».');
+      }
     }
     area.classList.toggle('error', necesitaTexto && !area.value.trim());
     if (necesitaTexto && !area.value.trim()) ok = false;
@@ -2372,10 +2825,14 @@ function mostrarAcceso(msg) {
   setTimeout(() => document.getElementById('acceso-input').focus(), 50);
 }
 
+try { history.scrollRestoration = 'manual'; } catch (e) {}
+window.addEventListener('load', () => window.scrollTo(0, 0));
+
 function ocultarAcceso() {
   document.getElementById('area-tabs').classList.add('visible');   // pestañas «Nuevo pedido» / «Mis pedidos»
   document.getElementById('acceso').classList.add('oculto');
   document.body.style.overflow = '';
+  window.scrollTo(0, 0);
 }
 
 async function entrarConCodigo(codigo, rapido) {
@@ -2707,18 +3164,15 @@ async function cargarPedidosPrevios() {
     if (!pedidosPrevios.length) { lista.textContent = 'Este cliente todavía no tiene pedidos guardados. Rellena el formulario a mano.'; return; }
     pedidosPrevios.forEach((p, i) => {
       const d = p.datos || {};
-      const resumen = (d.productos || []).map(x => `${FORMATO_LABEL[x.formato] || x.formato}${x.modelo ? ' ' + x.modelo : ''} (${x.cantidad} uds.)`).join(' + ');
       const caja = document.createElement('div');
       caja.style.cssText = 'background:#fff;border:1px solid #e3e3e3;border-radius:8px;padding:10px';
       const t = document.createElement('div');
       t.style.cssText = 'font-weight:600;margin-bottom:6px';
       t.textContent = `${p.id} · ${p.fecha}`;
-      const s = document.createElement('div');
-      s.style.cssText = 'color:#666;margin-bottom:8px';
-      s.textContent = resumen || '—';
+      const s = resumenPedido(d);
       const b1 = document.createElement('button');
       b1.type = 'button'; b1.className = 'btn-submit'; b1.style.cssText = 'padding:8px 12px;font-size:12px;margin-right:8px';
-      b1.textContent = 'Rellenar con este pedido';
+      b1.textContent = 'Repetir este pedido';
       b1.onclick = () => rellenarDesdePedido(i);
       const b2 = document.createElement('button');
       b2.type = 'button'; b2.className = 'btn-submit'; b2.style.cssText = 'padding:8px 12px;font-size:12px;background:#fff;color:var(--red);border:2px solid var(--red)';
@@ -2730,6 +3184,43 @@ async function cargarPedidosPrevios() {
   } catch (e) {
     lista.textContent = 'No se pudieron cargar los pedidos anteriores. Comprueba tu conexión.';
   }
+}
+
+// Resumen de un pedido anterior, para reconocerlo antes de repetirlo
+function resumenPedido(d) {
+  const caja = document.createElement('div');
+  caja.style.cssText = 'margin-bottom:10px';
+  const linea = (padre, etiqueta, valor, estilo) => {
+    if (!valor) return;
+    const l = document.createElement('div');
+    l.style.cssText = estilo || 'display:grid;grid-template-columns:92px 1fr;gap:8px;font-size:12px;line-height:1.6';
+    if (etiqueta) { const e = document.createElement('span'); e.style.color = '#777'; e.textContent = etiqueta; l.appendChild(e); }
+    const v = document.createElement('span'); v.textContent = valor; l.appendChild(v);
+    padre.appendChild(l);
+  };
+  const tintas = (n, det) => {
+    if (!n || n === '0') return 'sin tintas';
+    if (!det) return /^\d+$/.test(n) ? n + (n === '1' ? ' tinta' : ' tintas') : n;
+    const refs = String(det).split(' | ').map(t => t.split(': ').slice(1).join(': ')).filter(t => t && t !== '—');
+    return n + (n === '1' ? ' tinta' : ' tintas') + (refs.length ? ' (' + refs.join(', ') + ')' : '');
+  };
+  const lados = (a, r, tipo, tipoD) => (a !== 'Sí' && r !== 'Sí') ? '' : tipoD ? 'cara ' + (tipo || '').toLowerCase() + ' y dorso ' + tipoD.toLowerCase() : [a === 'Sí' ? 'cara' : '', r === 'Sí' ? 'dorso' : ''].filter(Boolean).join(' y ') + (tipo ? ' ' + tipo.toLowerCase() : '');
+  (d.productos || []).forEach((p, i) => {
+    const bloque = document.createElement('div');
+    bloque.style.cssText = 'border-top:1px solid #eee;padding:8px 0';
+    const medidas = (p.largo || p.ancho || p.alto) ? ` — ${p.largo || '—'} × ${p.ancho || '—'} × ${p.alto || '—'} mm` : '';
+    linea(bloque, '', `${i + 1}. ${FORMATO_LABEL[p.formato] || p.formato || '—'}${p.modelo ? ' · ' + p.modelo : ''}${medidas}`, 'font-weight:600;margin-bottom:3px');
+    linea(bloque, 'Cantidad', p.cantidad ? p.cantidad + ' uds.' : '');
+    linea(bloque, 'Cartón', [p.carton, p.contraencolado === 'Sí' ? 'contraencolado ' + (p.espesor || '') : ''].filter(Boolean).join(' · '));
+    linea(bloque, 'Tintas', p.tintasCara ? `Cara: ${tintas(p.tintasCara, p.detalleTintasCara)} · Dorso: ${tintas(p.tintasDorso, p.detalleTintasDorso)}` : '');
+    const barniz = lados(p.barnizadoAnverso, p.barnizadoReverso, p.barnizadoTipo, p.barnizadoTipoDorso), plast = lados(p.plastificadoAnverso, p.plastificadoReverso, p.plastificadoTipo, p.plastificadoTipoDorso);
+    linea(bloque, 'Acabados', [barniz && 'Barniz ' + barniz, plast && 'Plastificado ' + plast, p.altoBrillo === 'Sí' && 'Alto brillo (' + altoLados(p) + ')'].filter(Boolean).join(' · '));
+    linea(bloque, 'Montaje', [p.engomado && 'Engomado: ' + p.engomado, p.ventana === 'Sí' && 'Ventana ' + (p.ventanaTipo || ''), p.empaquetado].filter(Boolean).join(' · '));
+    linea(bloque, 'Notas', p.observaciones);
+    caja.appendChild(bloque);
+  });
+  linea(caja, 'Entrega', d.entrega);
+  return caja;
 }
 
 function descargarFichaPedido(i) {
@@ -2838,7 +3329,8 @@ function apPintar() {
     const n = document.createElement('div'); n.className = 'ap-cliente'; n.textContent = p.cliente || '—';
     const f = document.createElement('div'); f.className = 'ap-fecha'; f.textContent = apFecha(p.fecha);
     top.append(n, f);
-    const pr = document.createElement('div'); pr.className = 'ap-prod'; pr.textContent = p.productos || '—';
+    const pr = document.createElement('div'); pr.className = 'ap-prod'; pr.style.whiteSpace = 'pre-line';
+    pr.textContent = String(p.productos || '—').split(' | ').join('\n');   // un producto por línea, con sus medidas
     const meta = document.createElement('div'); meta.className = 'ap-meta';
     [p.id, p.cantidad, p.tipo].forEach(t => { if (t) { const s = document.createElement('span'); s.textContent = t; meta.appendChild(s); } });
     if (p.estado === 'Editado') { const b = document.createElement('span'); b.className = 'ap-badge'; b.textContent = 'Editado'; meta.appendChild(b); }
@@ -2911,18 +3403,34 @@ function rellenarProducto(card, p) {
   const cf = card.querySelector(`.p-formato-group .chip[data-value="${p.formato}"]`);
   if (cf) setFormato(pid, cf, p.formato);
   if (p.formato === 'troquel' && p.modelo) card.querySelector('.p-troquel-nombre').value = p.modelo;
-  else if (p.modelo) { const b = Array.from(card.querySelectorAll('.modelo-btn')).find(x => x.querySelector('.modelo-name').textContent === p.modelo); if (b) b.click(); }
+  else if (p.modelo) {
+    const nombre = p.pieza ? p.modelo.replace(' · ' + p.pieza, '') : p.modelo;
+    const b = Array.from(card.querySelectorAll('.modelo-btn')).find(x => x.querySelector('.modelo-name').textContent === nombre); if (b) b.click();
+  }
+  if (p.pieza) { const c = Array.from(card.querySelectorAll('.p-pieza-group .chip')).find(x => x.textContent.trim() === p.pieza); if (c) c.click(); }
+  // Base en fondo seco / base elegida en la tapa (sin volver a crear productos)
+  if (piezaDe(card) === 'Base') {
+    const lista = ['Con tintas'].concat(COLORES_FONDO);
+    const nombre = !p.fondoSeco ? (p.tintasCara ? 'Con tintas' : '') : (COLORES_FONDO.includes(p.fondoSeco) ? p.fondoSeco : 'Otro color');
+    if (nombre) activarChip(card, '.p-fondo-group', card.querySelectorAll('.p-fondo-group .chip')[lista.indexOf(nombre)]);
+    if (nombre === 'Otro color') card.querySelector('.p-fondo-color').value = p.fondoSeco;
+    pintarFondo(card);
+  }
+  if (piezaDe(card) === 'Tapa' && p.baseElegida) {
+    activarChip(card, '.p-base-group', card.querySelectorAll('.p-base-group .chip')[COLORES_FONDO.concat('Sin base').indexOf(p.baseElegida)]);
+  }
   sino('.p-carton-group', p.carton);
 
   ['cara', 'dorso'].forEach(lado => {
     const n = lado === 'cara' ? p.tintasCara : p.tintasDorso;
     const det = (lado === 'cara' ? p.tintasCaraDet : p.tintasDorsoDet) || [];
-    const btn = card.querySelector(`.p-tintas-${lado} .tinta-btn[data-n="${n}"]`);
-    if (!btn) return;
-    btn.click();
-    card.querySelectorAll(`.p-tintas-filas-${lado} .tinta-fila`).forEach((fila, k) => {
+    if (!/^[1-5]$/.test(String(n))) return;
+    card.querySelector('.p-num-' + lado).value = n;
+    setTintas(card.dataset.pid, lado);
+    card.querySelectorAll(`.p-tintas-filas-${lado} .tinta-linea`).forEach((fila, k) => {
       const t = det[k]; if (!t) return;
-      const tb = Array.from(fila.querySelectorAll('.tinta-tipo-btn')).find(x => x.textContent === t.tipo); if (tb) tb.click();
+      const tipo = fila.querySelector('.tinta-tipo');
+      tipo.value = t.tipo || ''; tipo.onchange();
       fila.querySelector('.tinta-ref').value = t.ref || '';
     });
   });
@@ -2936,25 +3444,47 @@ function rellenarProducto(card, p) {
   if (p.barnizadoTipo) sino('.p-barniz-tipo', p.barnizadoTipo);
   sino('.p-plast-anverso', p.plastificadoAnverso); sino('.p-plast-reverso', p.plastificadoReverso);
   if (p.plastificadoTipo) sino('.p-plast-tipo', p.plastificadoTipo);
+  if (p.barnizadoTipoDorso && p.barnizadoTipoDorso !== p.barnizadoTipo) { card.dataset.barnizOtro = '1'; actualizarOtro(card, 'barniz'); }
+  if (p.plastificadoTipoDorso && p.plastificadoTipoDorso !== p.plastificadoTipo) { card.dataset.plastOtro = '1'; actualizarOtro(card, 'plast'); }
   sino('.p-contra-sino', p.contraencolado);
   if (p.espesor) sino('.p-contra-espesor', p.espesor);
   sino('.p-alto-brillo', p.altoBrillo);
-  chip('.p-engomado-group', p.engomado);
+  if (p.altoBrillo === 'Sí') {
+    const c = p.altoBrilloAnverso === 'Sí', d = p.altoBrilloReverso === 'Sí';
+    sino('.p-alto-lado', c && !d ? 'Cara' : d && !c ? 'Dorso' : 'Cara - dorso');   // pedido antiguo (sin lados guardados): cara y dorso
+  }
+  aplicarEngomado(card);   // con las medidas ya puestas
+  const regla = reglaEngomado(card);
+  if (p.engomado) {
+    // Un pedido antiguo puede traer un engomado distinto al del modelo: se respeta y se muestran todas
+    if (regla && !regla.includes(p.engomado)) verTodoEngomado(card.dataset.pid);
+    const c = Array.from(card.querySelectorAll('.p-engomado-group .chip')).find(x => x.textContent.trim() === p.engomado);
+    if (c) activarChip(card, '.p-engomado-group', c);
+  }
   sino('.p-ventana', p.ventana);
   if (p.ventanaTipo) actualizarVentanaTipo(card, p.ventanaTipo);
   chip('.p-empaquetado-group', p.empaquetado);
   card.querySelector('.p-observaciones').value = p.observaciones || '';
 }
 
+// Elegir un pedido anterior en «Repetición» abre el mismo modo que el botón «Repetir» de «Mis pedidos»
 function rellenarDesdePedido(i) {
-  const d = (pedidosPrevios[i] || {}).datos;
+  const p = pedidosPrevios[i], d = p && p.datos;
   if (!d) return;
-  if (!confirm('Se van a sustituir los productos del formulario por los de este pedido. ¿Continuar?')) return;
+  if (!confirm('Se va a repetir este pedido: sus productos sustituyen a los del formulario. ¿Continuar?')) return;
+  Array.from(document.querySelectorAll('.tipo-btn-sm')).find(x => x.querySelector('.tipo-label-sm').textContent === 'Repetición')?.classList.add('active');
+  document.getElementById('seccion-5-briefing').style.display = 'none';
+  modoPedido = { tipo: 'repetir', id: p.id, version: 1, datos: d };
   aplicarProductos(d);
   document.getElementById('entrega').value = d.entrega || '';
   document.getElementById('fecha-entrega').value = '';   // la fecha la pone el comercial
+  const dest = d.destinos || ['abel'];
+  document.getElementById('dest-abel').checked = dest.includes('abel');
+  document.getElementById('dest-rafa').checked = dest.includes('rafa');
+  document.getElementById('panel-repeticion').style.display = 'none';
+  actualizarBannerModo();
   document.querySelectorAll('.error').forEach(el => el.classList.remove('error'));
-  document.getElementById('sec-productos').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  document.getElementById('banner-modo').scrollIntoView({ behavior: 'smooth', block: 'start' });
   updateProgress();
 }
 
@@ -2969,6 +3499,16 @@ function aplicarProductos(d) {
     rellenarProducto(card, p);
   });
   if (!cont.children.length) anadirProducto();
+  // Une cada tapa con su base (la que va justo detrás); lo guardado no se sobrescribe
+  Array.from(cont.children).forEach(tapa => {
+    const color = colorElegido(tapa, '.p-base-group'), base = tapa.nextElementSibling;
+    if (!color || color === 'Sin base' || !base || piezaDe(base) !== 'Base' || formatoDe(base) !== formatoDe(tapa)) return;
+    tapa.dataset.baseId = base.dataset.pid;
+    base.dataset.tapaId = tapa.dataset.pid;
+    ['largo','ancho','alto','cantidad','carton','contra','espesor','empaquetado'].forEach(k => { base.dataset['m' + k] = '1'; });
+    pintarResumenBase(base);
+  });
+  renumerarProductos();
 }
 
 // ── REPETIR / EDITAR UN PEDIDO DESDE «MIS PEDIDOS» ──────
@@ -2980,18 +3520,18 @@ function setCambiosRep(el) {
   g.querySelectorAll('.sino-btn').forEach(b => b.classList.remove('active'));
   el.classList.add('active'); g.classList.remove('error');
   const con = el.textContent.trim() === 'Con cambios';
-  document.getElementById('bm-area-wrap').style.display = con ? 'block' : 'none';
-  document.getElementById('bm-area-label').textContent = '¿Qué cambia respecto al pedido anterior? *';
-  if (!con) document.getElementById('bm-area').value = '';
+  if (!con && modoPedido?.datos) aplicarProductos(modoPedido.datos);   // «Sin cambios»: se recupera lo del pedido anterior
+  aplicarBloqueo();
+  document.querySelectorAll('#productos-container .error').forEach(el => el.classList.remove('error'));
 }
 
 function actualizarBannerModo() {
   const b = document.getElementById('banner-modo');
-  if (!modoPedido) { b.style.display = 'none'; document.getElementById('sec-tipo').style.display = ''; return; }
+  if (!modoPedido) { b.style.display = 'none'; document.getElementById('sec-tipo').style.display = ''; aplicarBloqueo(); return; }
   const rep = modoPedido.tipo === 'repetir';
   document.getElementById('bm-titulo').textContent = rep ? 'Repitiendo el pedido ' + modoPedido.id : 'Editando el pedido ' + modoPedido.id + ' (versión ' + modoPedido.version + ' → ' + (modoPedido.version + 1) + ')';
   document.getElementById('bm-texto').textContent = rep
-    ? 'El formulario viene relleno con los datos de ese pedido. Indica si hay cambios (y descríbelos) y pon la fecha de entrega. Se creará un pedido nuevo con otro ID. No hace falta adjuntar imágenes.'
+    ? 'La caja ya está en el sistema. Indica si hay cambios y pon la fecha y los datos de entrega. Se creará un pedido nuevo con otro ID.'
     : 'Se guardará con el mismo ID y sustituirá al anterior: en el correo y en la ficha aparecerá como «pedido editado». Los archivos adjuntos no se conservan; si hacen falta, vuelve a adjuntarlos.';
   document.getElementById('bm-sino-wrap').style.display = rep ? 'block' : 'none';
   document.querySelectorAll('#bm-sino .sino-btn').forEach(x => x.classList.remove('active'));
@@ -3001,6 +3541,88 @@ function actualizarBannerModo() {
   document.getElementById('bm-area-label').textContent = '¿Qué has cambiado? *';
   document.getElementById('bm-area').placeholder = 'Describe qué se ha corregido o cambiado en este pedido...';
   b.style.display = 'block';
+  aplicarBloqueo();
+}
+
+// Respuesta a «¿Hay cambios?» en una repetición ('' si aún no se ha contestado)
+const respuestaRepeticion = () => modoPedido?.tipo === 'repetir' ? (document.querySelector('#bm-sino .sino-btn.active')?.textContent.trim() || '') : '';
+
+// El apartado de diseño en una repetición: solo «con cambios», como cambio de un diseño existente
+function disenoRepeticion(modo) {
+  const s = document.getElementById('seccion-5-briefing');
+  const estaba = s.classList.contains('rep');
+  s.classList.toggle('rep', modo === 'rep-cambios');
+  if (!modo) { if (estaba) s.style.display = 'none'; return; }
+  const con = modo === 'rep-cambios';
+  s.style.display = con ? 'block' : 'none';
+  document.getElementById('bloque-nuevo').style.display = 'none';
+  document.getElementById('bloque-existente').style.display = con ? 'block' : 'none';
+  document.getElementById('bloque-adjuntos').style.display = con ? 'block' : 'none';
+  document.querySelectorAll('.tipo-btn').forEach(b => b.classList.remove('active'));
+  if (!con) {
+    document.querySelectorAll('#cambios-tipo .chip').forEach(c => c.classList.remove('active'));
+    ['cambios-texto','notas-existente'].forEach(id => { document.getElementById(id).value = ''; });
+    files = []; renderFiles();
+  }
+}
+
+// Lo que cambia respecto al pedido repetido, escrito solo (va en el correo y en la ficha)
+const CAMPOS_COMPARAR = [
+  ['Cantidad', p => p.cantidad], ['Medidas', p => [p.largo, p.ancho, p.alto].join('×')], ['Cartón', p => p.carton],
+  ['Tintas cara', p => [p.tintasCara, p.detalleTintasCara].filter(Boolean).join(' ')],
+  ['Tintas dorso', p => [p.tintasDorso, p.detalleTintasDorso].filter(Boolean).join(' ')],
+  ['Barnizado', p => `cara ${p.barnizadoAnverso}, dorso ${p.barnizadoReverso} ${p.barnizadoTipo || ''}${p.barnizadoTipoDorso ? ' (dorso ' + p.barnizadoTipoDorso + ')' : ''}`.trim()],
+  ['Plastificado', p => `cara ${p.plastificadoAnverso}, dorso ${p.plastificadoReverso} ${p.plastificadoTipo || ''}${p.plastificadoTipoDorso ? ' (dorso ' + p.plastificadoTipoDorso + ')' : ''}`.trim()],
+  ['Contraencolado', p => [p.contraencolado, p.espesor].filter(Boolean).join(' ')], ['Alto brillo', p => p.altoBrillo === 'Sí' ? 'Sí, ' + altoLados(p) : 'No'],
+  ['Engomado', p => p.engomado], ['Ventana', p => [p.ventana, p.ventanaTipo].filter(Boolean).join(' ')],
+  ['Empaquetado', p => p.empaquetado], ['Observaciones', p => p.observaciones]
+];
+function cambiosRepeticion() {
+  const ahora = Array.from(document.querySelectorAll('.producto-card')).map(recogerDatosProducto);
+  const partes = [];
+  ahora.forEach((p, i) => {
+    const antes = (modoPedido.base || [])[i];
+    if (!antes) return;
+    const lista = CAMPOS_COMPARAR.filter(([, v]) => String(v(p) || '') !== String(v(antes) || ''))
+      .map(([nombre, v]) => `${nombre}: ${v(antes) || '—'} → ${v(p) || '—'}`);
+    if (lista.length) partes.push(`Producto ${i + 1} (${[FORMATO_LABEL[p.formato] || p.formato, p.modelo].filter(Boolean).join(' ')}): ${lista.join('; ')}`);
+  });
+  if (textoCambios()) partes.push('Diseño: ' + textoCambios());
+  const notas = document.getElementById('notas-existente').value.trim();
+  if (notas) partes.push('Notas: ' + notas);
+  if (files.length) partes.push('Archivos nuevos: ' + files.map(f => f.name).join(', '));
+  return partes.join(' | ');
+}
+
+// Repetición: sin cambios (o sin contestar) solo se ve el resumen; con cambios se edita todo menos la caja
+function aplicarBloqueo() {
+  const cont = document.getElementById('productos-container');
+  const rep = modoPedido?.tipo === 'repetir' && !!modoPedido.datos;
+  const modo = !rep ? '' : respuestaRepeticion() === 'Con cambios' ? 'rep-cambios' : 'rep-resumen';
+  let resumen = document.getElementById('rep-resumen');
+  if (!resumen) { resumen = document.createElement('div'); resumen.id = 'rep-resumen'; cont.before(resumen); }
+  cont.className = modo;
+  if (rep && !modoPedido.base) modoPedido.base = Array.from(cont.querySelectorAll('.producto-card')).map(recogerDatosProducto);   // para saber qué cambia
+  disenoRepeticion(modo);
+  document.querySelector('.btn-add-producto').style.display = rep ? 'none' : '';
+  document.body.classList.toggle('modo-repetir', rep);
+  resumen.innerHTML = '';
+  resumen.style.display = modo === 'rep-resumen' ? 'block' : 'none';
+  if (modo === 'rep-resumen') {
+    const t = document.createElement('div');
+    t.style.cssText = 'font-weight:700;margin-bottom:4px';
+    t.textContent = 'Productos del pedido anterior';
+    resumen.append(t, resumenPedido({ productos: modoPedido.datos.productos }));
+  }
+  if (modo === 'rep-cambios') {
+    cont.querySelectorAll('.producto-card').forEach(card => {
+      delete card.dataset.baseId; delete card.dataset.tapaId; card.classList.remove('base-vinculada');
+      const r = card.querySelector('.p-base-resumen');
+      r.querySelector('b').textContent = [FORMATO_LABEL[formatoDe(card)], formatoDe(card) === 'troquel' ? card.querySelector('.p-troquel-nombre').value : modeloDe(card), pideTipoPieza(card) ? piezaDe(card) : ''].filter(Boolean).join(' · ');
+      r.querySelector('span').textContent = 'La caja ya está en el sistema y no se cambia. Modifica solo lo que sea distinto.';
+    });
+    renumerarProductos();
+  }
 }
 
 async function abrirPedidoDesdeLista(id, modo, btn) {
@@ -3013,7 +3635,7 @@ async function abrirPedidoDesdeLista(id, modo, btn) {
     const d = r.pedido.datos || {};
     nuevoPedido();                       // limpia el formulario
     mostrarVista('nuevo');
-    modoPedido = { tipo: modo, id: r.pedido.id, version: Number(r.pedido.version) || 1, repetidoDe: d.repetidoDe || '', repeticionCambios: d.repeticionCambios || '' };
+    modoPedido = { tipo: modo, id: r.pedido.id, version: Number(r.pedido.version) || 1, repetidoDe: d.repetidoDe || '', repeticionCambios: d.repeticionCambios || '', datos: d };
     cargarPedidoEnFormulario(d, modo);
     actualizarBannerModo();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3048,9 +3670,8 @@ function cargarPedidoEnFormulario(d, modo) {
     clic('.tipo-btn', b => b.querySelector('.tipo-label').textContent === d.tipoTrabajo);
     if (d.tipoTrabajo === 'Diseño existente') {
       document.querySelector('#bloque-existente input[type=text]').value = d.referenciaAnterior || '';
-      if (d.queCambiar === 'Sin cambios') clic('#cambios-sino .sino-btn', b => b.textContent.trim() === 'No');
-      else if (d.queCambiar) { clic('#cambios-sino .sino-btn', b => b.textContent.trim() === 'Sí'); document.getElementById('cambios-texto').value = d.queCambiar; }
-      document.getElementById('notas-existente').value = d.notas || '';
+      cargarCambios(d.queCambiar);
+      if (d.notas) { const ct = document.getElementById('cambios-texto'); ct.value = [ct.value.trim(), d.notas].filter(Boolean).join('. '); }   // pedidos antiguos con notas: se pasan al texto del cambio
     } else {
       const ta = document.querySelector('#bloque-nuevo textarea'); if (ta) ta.value = d.descripcionDiseno || '';
     }
@@ -3061,15 +3682,15 @@ function cargarPedidoEnFormulario(d, modo) {
 
 // ── RECOGER DATOS DE UN PRODUCTO (tarjeta) ──────────────
 function recogerDatosProducto(card) {
-  const leerTintas = lado => Array.from(card.querySelectorAll('.p-tintas-filas-' + lado + ' .tinta-fila')).map(fila => ({
-    tipo: fila.querySelector('.tinta-tipo-btn.active')?.textContent || '',
+  const leerTintas = lado => Array.from(card.querySelectorAll('.p-tintas-filas-' + lado + ' .tinta-linea')).map(fila => ({
+    tipo: fila.querySelector('.tinta-tipo').value,
     ref:  fila.querySelector('.tinta-ref')?.value || ''
   }));
   const tintasCaraDet  = leerTintas('cara');
   const tintasDorsoDet = leerTintas('dorso');
   const textoTintas = (lado, lista) => lista.map((t, i) =>
     `Tinta ${lado} ${i+1}: ${t.tipo || '—'}${t.ref ? ' · ' + t.ref : ''}`).join(' | ');
-  const numTintas = lado => card.querySelector('.p-tintas-' + lado + ' .tinta-btn.active')?.dataset.n || '';
+  const numTintas = lado => card.querySelector('.p-num-' + lado).value;
 
   const act = sel => card.querySelector(sel + ' .sino-btn.active')?.textContent.trim() || '';
 
@@ -3080,20 +3701,27 @@ function recogerDatosProducto(card) {
   const contraSiNo    = act('.p-contra-sino') || 'No';
   const ventana       = act('.p-ventana') || 'No';
 
+  const pieza = pideTipoPieza(card) ? piezaDe(card) : '';
+  const fondo = fondoDe(card);   // base en fondo seco: sustituye a las tintas
+  const colorTapa = piezaDe(card) === 'Tapa' ? colorElegido(card, '.p-base-group') : '';
+
   return {
     formato:           card.querySelector('.p-formato-group .chip.active')?.dataset.value || '',
-    // En «Troquel nuevo» el modelo es el nombre escrito del troquel
+    // En «Troquel nuevo» el modelo es el nombre escrito del troquel; si hay tapa/base, va detrás del modelo
     modelo:            card.querySelector('.p-formato-group .chip.active')?.dataset.value === 'troquel'
                          ? card.querySelector('.p-troquel-nombre').value.trim()
-                         : (card.querySelector('.modelo-btn.active .modelo-name')?.textContent || ''),
+                         : modeloDe(card) + (pieza ? ' · ' + pieza : ''),
+    pieza:             pieza,
+    fondoSeco:         fondo,
+    baseElegida:       colorTapa,
     serie:             '',
     carton:            act('.p-carton-group'),
-    tintasCara:        numTintas('cara'),
-    tintasDorso:       numTintas('dorso'),
-    tintasCaraDet:     tintasCaraDet,
-    tintasDorsoDet:    tintasDorsoDet,
-    detalleTintasCara: textoTintas('cara', tintasCaraDet),
-    detalleTintasDorso: textoTintas('dorso', tintasDorsoDet),
+    tintasCara:        fondo ? `Fondo seco ${fondo}` : numTintas('cara'),
+    tintasDorso:       fondo ? '0' : numTintas('dorso'),
+    tintasCaraDet:     fondo ? [] : tintasCaraDet,
+    tintasDorsoDet:    fondo ? [] : tintasDorsoDet,
+    detalleTintasCara: fondo ? '' : textoTintas('cara', tintasCaraDet),
+    detalleTintasDorso: fondo ? '' : textoTintas('dorso', tintasDorsoDet),
     largo:             card.querySelector('.p-largo')?.value || '',
     ancho:             card.querySelector('.p-ancho')?.value || '',
     alto:              card.querySelector('.p-alto')?.value || '',
@@ -3101,12 +3729,16 @@ function recogerDatosProducto(card) {
     barnizadoAnverso:  barnizAnverso,
     barnizadoReverso:  barnizReverso,
     barnizadoTipo:     (barnizAnverso === 'Sí' || barnizReverso === 'Sí') ? act('.p-barniz-tipo') : '',
+    barnizadoTipoDorso: tipoDorsoOtro(card, 'barniz'),
     plastificadoAnverso: plastAnverso,
     plastificadoReverso: plastReverso,
     plastificadoTipo:  (plastAnverso === 'Sí' || plastReverso === 'Sí') ? act('.p-plast-tipo') : '',
+    plastificadoTipoDorso: tipoDorsoOtro(card, 'plast'),
     contraencolado:    contraSiNo,
     espesor:           contraSiNo === 'Sí' ? act('.p-contra-espesor') : '',
     altoBrillo:        act('.p-alto-brillo') || 'No',
+    altoBrilloAnverso: act('.p-alto-brillo') === 'Sí' && act('.p-alto-lado') !== 'Dorso' ? 'Sí' : 'No',
+    altoBrilloReverso: act('.p-alto-brillo') === 'Sí' && act('.p-alto-lado') !== 'Cara' ? 'Sí' : 'No',
     engomado:          card.querySelector('.p-engomado-group .chip.active')?.textContent.trim() || '',
     ventana:           ventana,
     ventanaTipo:       ventana === 'Sí' ? (card.querySelector('.p-ventana-tipo .chip.active')?.textContent.trim() || '') : '',
@@ -3118,17 +3750,16 @@ function recogerDatosProducto(card) {
 // ── FICHA TÉCNICA EN PDF (para quien hace el presupuesto) ──
 let ultimaFicha = null;
 
-// Hasta 2 productos: la ficha va en UNA sola hoja (si no cabe, se dibuja más pequeña, hasta un 60 %).
-// Más de 2 productos: tamaño normal y ocupa las hojas que necesite.
+// Cada producto va en su propia hoja. Se dibuja a tamaño normal y, si algún producto no cabe en su hoja,
+// se reduce un poco (hasta un 60 %). Si aun así no cabe, se deja a tamaño normal y ocupa las hojas que necesite.
 function generarFichaPDF(d, idPedido) {
   if (!window.jspdf) throw new Error('No se pudo cargar la librería de PDF');
-  if ((d.productos || []).length > 2) return dibujarFichaPDF(d, idPedido, 1);
-  let doc;
+  const hojas = Math.max(1, (d.productos || []).length);
   for (let i = 0; i <= 8; i++) {
-    doc = dibujarFichaPDF(d, idPedido, 1 - i * 0.05);
-    if (doc.getNumberOfPages() === 1) break;
+    const doc = dibujarFichaPDF(d, idPedido, 1 - i * 0.05);
+    if (doc.getNumberOfPages() <= hojas) return doc;
   }
-  return doc;
+  return dibujarFichaPDF(d, idPedido, 1);
 }
 
 function dibujarFichaPDF(d, idPedido, k) {
@@ -3141,9 +3772,10 @@ function dibujarFichaPDF(d, idPedido, k) {
   let y = 0;
 
   // Cabecera compacta
-  doc.setFillColor(...ROJO);
+  // En gris claro (no rojo macizo) para gastar menos tinta al imprimir
+  doc.setFillColor(228, 226, 220);
   doc.rect(0, 0, W, 16, 'F');
-  doc.setTextColor(255, 255, 255);
+  doc.setTextColor(51, 50, 47);
   doc.setFont('helvetica', 'bold'); doc.setFontSize(15);
   doc.text('JUMARVA', M, 10.5);
   doc.setFont('helvetica', 'normal'); doc.setFontSize(8);
@@ -3154,145 +3786,222 @@ function dibujarFichaPDF(d, idPedido, k) {
   const ensure = h => { if (y + h > LIMITE) { doc.addPage(); y = 14; } };
   doc.setLineWidth(0.2);
 
-  const seccion = titulo => {
-    ensure(14 * k);
-    y += 2.5 * k;
-    doc.setFillColor(...ROJO);
-    doc.setDrawColor(...ROJO);
-    doc.rect(M, y, ANCHO, 6 * k, 'FD');
-    doc.setTextColor(255, 255, 255);
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5 * k);
-    doc.text(titulo.toUpperCase(), M + 2, y + 4.2 * k);
-    y += 6 * k;
-  };
-
   const txt = v => (v === undefined || v === null || v === '') ? '—' : String(v);
+  const fuente = (estilo, tam, color) => { doc.setFont('helvetica', estilo); doc.setFontSize(tam); doc.setTextColor(...(color || NEGRO)); };
+  const partir = (texto, ancho, estilo, tam) => { fuente(estilo, tam); return doc.splitTextToSize(String(texto), ancho); };
+  const alturaLinea = tam => tam * 0.42;
 
-  // Una fila con 1 o 2 celdas (etiqueta gris + valor)
-  const filaCeldas = celdas => {
-    const anchoCelda = ANCHO / celdas.length;
-    const COL = celdas.length === 1 ? 34 : 28;
-    const prep = celdas.map(([etq, val]) => {
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(FS_ETQ);
-      const le = doc.splitTextToSize(etq.trim(), COL - 3);
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(FS_VAL);
-      const lv = doc.splitTextToSize(txt(val), anchoCelda - COL - 3);
-      return { le, lv };
+  // Fila de cajas grises: etiqueta pequeña y valor en negrita. items = [[etiqueta, valor, peso]]
+  const cajas = items => {
+    const hueco = 2, total = items.reduce((s, it) => s + (it[2] || 1), 0);
+    const util = ANCHO - hueco * (items.length - 1);
+    const prep = items.map(([e, v, peso]) => {
+      const w = util * (peso || 1) / total;
+      return { e, w, l: partir(txt(v), w - 5, 'bold', FS_VAL) };
     });
-    const maxLineas = Math.max(...prep.map(p => Math.max(p.le.length, p.lv.length)));
-    const alto = Math.max(5.5 * k, maxLineas * LH + PAD * 2);
+    const alto = Math.max(...prep.map(p => p.l.length)) * alturaLinea(FS_VAL) + 6.2 * k;
     ensure(alto);
-    prep.forEach((p, i) => {
-      const x = M + i * anchoCelda;
-      doc.setDrawColor(...LINEA);
-      doc.setFillColor(242, 242, 242);
-      doc.rect(x, y, COL, alto, 'FD');
-      doc.setFillColor(255, 255, 255);
-      doc.rect(x + COL, y, anchoCelda - COL, alto, 'FD');
-      const base = y + PAD + LH * 0.78;
-      doc.setTextColor(...NEGRO);
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(FS_ETQ);
-      doc.text(p.le, x + 1.5, base);
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(FS_VAL);
-      doc.text(p.lv, x + COL + 1.5, base);
+    let x = M;
+    prep.forEach(p => {
+      doc.setFillColor(243, 243, 241);
+      doc.roundedRect(x, y, p.w, alto, 1, 1, 'F');
+      fuente('normal', 6.5 * k, GRIS); doc.text(p.e.toUpperCase(), x + 2.5, y + 3.3 * k);
+      fuente('bold', FS_VAL); doc.text(p.l, x + 2.5, y + 3.3 * k + alturaLinea(FS_VAL) + 0.6);
+      x += p.w + hueco;
     });
-    y += alto;
+    y += alto + 1.2 * k;
   };
 
-  // Coloca los datos de dos en dos; los marcados como «ancho» ocupan la fila entera
-  const bloque = items => {
-    let pendiente = null;
-    items.filter(Boolean).forEach(it => {
-      if (it.ancho) {
-        if (pendiente) { filaCeldas([pendiente]); pendiente = null; }
-        filaCeldas([[it.l, it.v]]);
-      } else if (pendiente) {
-        filaCeldas([pendiente, [it.l, it.v]]); pendiente = null;
-      } else {
-        pendiente = [it.l, it.v];
-      }
-    });
-    if (pendiente) filaCeldas([pendiente]);
+  // Título de subcategoría: número en círculo rojo y raya roja. «minimo» evita dejarlo solo al final de la hoja
+  const subcategoria = (n, titulo, minimo) => {
+    ensure(8 * k + (minimo || 12 * k));
+    y += 2 * k;
+    doc.setFillColor(...ROJO); doc.circle(M + 2.4 * k, y + 2.3 * k, 2.4 * k, 'F');
+    fuente('bold', 7 * k, [255, 255, 255]); doc.text(String(n), M + 2.4 * k, y + 3.2 * k, { align: 'center' });
+    fuente('bold', 8.5 * k); doc.text(titulo.toUpperCase(), M + 7 * k, y + 3.4 * k);
+    doc.setDrawColor(...ROJO); doc.setLineWidth(0.5); doc.line(M, y + 5.6 * k, M + ANCHO, y + 5.6 * k); doc.setLineWidth(0.2);
+    y += 7 * k;
   };
 
-  const acabado = (a, r, t, l1 = 'Anv.', l2 = 'Rev.') => (a !== 'Sí' && r !== 'Sí')
-    ? 'No'
-    : `${l1}: ${a} · ${l2}: ${r}${t ? ' · ' + t : ''}`;
+  // Tintas: una caja para la cara y otra para el dorso
+  const tintas = p => {
+    const w = (ANCHO - 2) / 2;
+    const lado = (num, detalle) => {
+      if (p.fondoSeco && num === p.tintasCara) return { total: 'Fondo seco', filas: [['Color', p.fondoSeco]] };
+      if (!num || num === '0') return { total: 'Sin tintas', filas: [] };
+      const filas = (detalle ? String(detalle).split(' | ') : []).map((t, i) => {
+        const valor = t.split(': ').slice(1).join(': ');
+        return ['Tinta ' + (i + 1), valor || '—'];
+      });
+      return { total: /^\d+$/.test(num) ? num + (num === '1' ? ' tinta' : ' tintas') : num, filas };
+    };
+    const lados = [['CARA', lado(p.tintasCara, p.detalleTintasCara)], ['DORSO', lado(p.tintasDorso, p.detalleTintasDorso)]];
+    const cabH = 7 * k;
+    lados.forEach(([, l]) => {
+      l.prep = l.filas.map(([e, v]) => { const lv = partir(v, w - 21, 'bold', FS_VAL); return { e, lv, h: Math.max(5 * k, lv.length * alturaLinea(FS_VAL) + 1.8 * k) }; });
+      l.alto = 7 * k + l.prep.reduce((s, f) => s + f.h, 0);
+    });
+    const alto = Math.max(...lados.map(([, l]) => l.alto));
+    ensure(alto);
+    lados.forEach(([nombre, l], i) => {
+      const x = M + i * (w + 2);
+      // cara en rojo suave, dorso en gris: se distinguen sin ser estridentes
+      const [fondo, tinta, borde] = i ? [[228, 226, 220], [51, 50, 47], [201, 199, 192]] : [[251, 222, 220], [158, 28, 24], [239, 180, 176]];
+      doc.setFillColor(...fondo); doc.rect(x, y, w, cabH, 'F');
+      fuente('bold', 11 * k, tinta); doc.text(nombre, x + 2.5, y + 5 * k);
+      fuente('bold', 9 * k, tinta); doc.text(l.total, x + w - 2.5, y + 4.8 * k, { align: 'right' });
+      doc.setDrawColor(...borde); doc.setLineWidth(0.6); doc.rect(x, y, w, l.alto); doc.setLineWidth(0.2);
+      let fy = y + cabH;
+      l.prep.forEach(f => {
+        doc.setDrawColor(...LINEA); doc.rect(x, fy, w, f.h);
+        fuente('normal', FS_ETQ, GRIS); doc.text(f.e, x + 2.5, fy + 3.5 * k);
+        fuente('bold', FS_VAL); doc.text(f.lv, x + 18, fy + 3.5 * k);
+        fy += f.h;
+      });
+    });
+    y += alto + 1.2 * k;
+  };
+
+  // Barnizado, plastificado y alto brillo en una tabla Cara / Dorso
+  const acabados = p => {
+    const anchos = [62, 42, 42, ANCHO - 146], h = 5.4 * k;
+    const acabado = (nombre, a, r, tipo, tipoD) => {
+      const hay = a === 'Sí' || r === 'Sí';
+      if (tipoD) tipo = 'Cara ' + tipo + ' · Dorso ' + tipoD;
+      let x = M;
+      [[nombre, anchos[0], 'bold', NEGRO],
+       [a === 'Sí' ? 'SÍ' : '-', anchos[1], a === 'Sí' ? 'bold' : 'normal', a === 'Sí' ? NEGRO : [150, 150, 150]],
+       [r === 'Sí' ? 'SÍ' : '-', anchos[2], r === 'Sí' ? 'bold' : 'normal', r === 'Sí' ? NEGRO : [150, 150, 150]],
+       [hay ? txt(tipo) : '-', anchos[3], hay ? 'normal' : 'normal', hay ? NEGRO : [150, 150, 150]]].forEach(([t, w, estilo, color], i) => {
+        doc.setDrawColor(...LINEA); doc.rect(x, y, w, h);
+        fuente(estilo, FS_VAL, color);
+        doc.text(t, i ? x + w / 2 : x + 2.5, y + 3.7 * k, { align: i ? 'center' : 'left' });
+        x += w;
+      });
+      y += h;
+    };
+    ensure(h * 4);
+    let x = M;
+    ['ACABADO', 'CARA', 'DORSO', 'TIPO'].forEach((t, i) => {
+      doc.setDrawColor(...LINEA); doc.setFillColor(243, 243, 241); doc.rect(x, y, anchos[i], h, 'FD');
+      fuente('bold', FS_ETQ);
+      doc.text(t, i ? x + anchos[i] / 2 : x + 2.5, y + 3.6 * k, { align: i ? 'center' : 'left' });
+      x += anchos[i];
+    });
+    y += h;
+    acabado('Barnizado', p.barnizadoAnverso, p.barnizadoReverso, p.barnizadoTipo, p.barnizadoTipoDorso);
+    acabado('Plastificado', p.plastificadoAnverso, p.plastificadoReverso, p.plastificadoTipo, p.plastificadoTipoDorso);
+    doc.setDrawColor(...LINEA); doc.rect(M, y, anchos[0], h); doc.rect(M + anchos[0], y, ANCHO - anchos[0], h);
+    fuente('bold', FS_VAL); doc.text('Alto brillo', M + 2.5, y + 3.7 * k);
+    const brillo = p.altoBrillo === 'Sí';
+    fuente(brillo ? 'bold' : 'normal', FS_VAL, brillo ? NEGRO : [150, 150, 150]);
+    doc.text(brillo ? 'SÍ · ' + altoLados(p) : '-', M + anchos[0] + (ANCHO - anchos[0]) / 2, y + 3.7 * k, { align: 'center' });
+    y += h + 1.2 * k;
+  };
+
+  const COMPA = !!window.__PDF_COMPA;   // ficha reducida para quien sube la muestra
+  const acabadosAplicados = p => {      // solo los acabados que realmente se aplican
+    const lados = (a, r) => a === 'Sí' && r === 'Sí' ? 'Cara y dorso' : a === 'Sí' ? 'Cara' : r === 'Sí' ? 'Dorso' : '';
+    const filas = [];
+    const acab = (nombre, a, r, tipo, tipoD) => {
+      const l = lados(a, r); if (!l) return;
+      let t = tipo || '';
+      if (a === 'Sí' && r === 'Sí' && tipoD) t = 'Cara ' + tipo + ' · Dorso ' + tipoD;
+      filas.push([nombre, l + (t ? ' · ' + t : '')]);
+    };
+    acab('Barnizado', p.barnizadoAnverso, p.barnizadoReverso, p.barnizadoTipo, p.barnizadoTipoDorso);
+    acab('Plastificado', p.plastificadoAnverso, p.plastificadoReverso, p.plastificadoTipo, p.plastificadoTipoDorso);
+    if (p.altoBrillo === 'Sí') filas.push(['Alto brillo', altoLados(p)]);
+    cajas(filas.length ? filas : [['Acabados', 'Sin acabados']]);
+  };
+  // En la ficha reducida el diseño elegido va en la misma hoja, en el espacio que queda debajo del primer producto
+  const disenoCompa = () => {
+    const m = d.muestraElegida;
+    if (!m || !m.dataUrl) return;
+    subcategoria(6, 'Diseño de referencia', 60 * k);
+    const nom = partir(m.nombre, ANCHO, 'bold', FS_VAL);
+    fuente('bold', FS_VAL); doc.text(nom, M, y + 3.2 * k);
+    y += nom.length * alturaLinea(FS_VAL) + 2.2 * k;
+    if (m.fecha) {   // fecha del diseño (última modificación del archivo original)
+      fuente('normal', FS_ETQ, GRIS); doc.text('Fecha del diseño: ' + new Date(m.fecha * 1000).toLocaleDateString('es-ES'), M, y + 0.6 * k);
+      y += 3.2 * k;
+    }
+    y += 1.5 * k;
+    const maxH = LIMITE - y - 3;
+    const r = (m.ancho && m.alto) ? m.ancho / m.alto : 1.4;
+    let w = ANCHO, h = w / r; if (h > maxH) { h = maxH; w = h * r; }
+    doc.setDrawColor(...LINEA); doc.setLineWidth(0.2);
+    doc.rect(M + (ANCHO - w) / 2 - 0.5, y - 0.5, w + 1, h + 1);
+    doc.addImage(m.dataUrl, 'JPEG', M + (ANCHO - w) / 2, y, w, h);
+    y += h + 2;
+  };
+  // Caja destacada (observaciones, cambios): borde rojo discontinuo
+  const destacado = (etiqueta, texto) => {
+    const l = partir(texto, ANCHO - 6, 'normal', FS_VAL);
+    const alto = l.length * alturaLinea(FS_VAL) + 6.2 * k;
+    ensure(alto);
+    doc.setFillColor(255, 246, 245); doc.setDrawColor(...ROJO);
+    doc.setLineDashPattern([1.2, 0.8], 0); doc.roundedRect(M, y, ANCHO, alto, 1, 1, 'FD'); doc.setLineDashPattern([], 0);
+    fuente('bold', 6.5 * k, ROJO); doc.text(etiqueta.toUpperCase(), M + 2.5, y + 3.3 * k);
+    fuente('normal', FS_VAL); doc.text(l, M + 2.5, y + 3.3 * k + alturaLinea(FS_VAL) + 0.6);
+    y += alto + 1.2 * k;
+  };
 
   // Datos generales
-  seccion('Datos del pedido');
-  bloque([
-    { l: 'ID de pedido', v: idPedido },
-    { l: 'Muestra', v: d.muestra },
-    { l: 'Cliente', v: d.cliente },
-    { l: 'Nº de cliente', v: d.numeroCliente || 'Nuevo / pendiente' },
-    Number(d.version) > 1 ? { l: 'PEDIDO EDITADO', v: `Versión ${d.version}. Sustituye a la anterior. Cambios: ${d.motivoEdicion || '—'}`, ancho: true } : null,
-    d.repetidoDe ? { l: 'Repetición de', v: `${d.repetidoDe} · ${d.repeticionCambios && d.repeticionCambios !== 'Sin cambios' ? 'Con cambios: ' + d.repeticionCambios : 'Sin cambios'}`, ancho: true } : null
-  ]);
+  cajas([['Cliente', d.cliente + (d.clienteFinal ? ' · para ' + d.clienteFinal : ''), 2], ...(COMPA ? [] : [['Muestra', d.muestra]]), ['Fecha de entrega', d.fechaEntrega ? d.fechaEntrega.split('-').reverse().join('/') : '']]);
+  cajas([['ID de pedido', idPedido, 2], ['Nº de cliente', d.numeroCliente || 'Nuevo / pendiente', 2]]);
+  if (Number(d.version) > 1) destacado('Pedido editado', `Versión ${d.version}. Sustituye a la anterior. Cambios: ${d.motivoEdicion || '—'}`);
+  if (d.repetidoDe && !COMPA) destacado('Repetición de ' + d.repetidoDe, d.repeticionCambios && d.repeticionCambios !== 'Sin cambios' ? 'Con cambios: ' + d.repeticionCambios : 'Sin cambios');
 
   // Productos
   d.productos.forEach((p, i) => {
     const formato = FORMATO_LABEL[p.formato] || p.formato;
-    seccion(`Producto ${i + 1} — ${formato}${p.modelo ? ' · ' + p.modelo : ''}`);
-    bloque([
-      { l: 'Formato', v: formato },
-      p.modelo ? { l: 'Modelo', v: p.modelo } : null,
-      { l: 'Cartón', v: p.carton },
-      { l: 'Medidas (mm)', v: `${p.largo} × ${p.ancho} × ${p.alto} (l × an × al)` },
-      { l: 'Cantidad', v: `${p.cantidad} uds.` },
-      { l: 'Tintas cara', v: p.tintasCara },
-      ...(p.detalleTintasCara ? p.detalleTintasCara.split(' | ') : []).map(t => {
-        const [e, ...resto] = t.split(': ');
-        return { l: e, v: resto.join(': ') };
-      }),
-      { l: 'Tintas dorso', v: (!p.tintasDorso || p.tintasDorso === '0') ? 'Sin tintas' : p.tintasDorso },
-      ...(p.detalleTintasDorso ? p.detalleTintasDorso.split(' | ') : []).map(t => {
-        const [e, ...resto] = t.split(': ');
-        return { l: e, v: resto.join(': ') };
-      }),
-      { l: 'Barnizado', v: acabado(p.barnizadoAnverso, p.barnizadoReverso, p.barnizadoTipo, 'Cara', 'Dorso') },
-      { l: 'Plastificado', v: acabado(p.plastificadoAnverso, p.plastificadoReverso, p.plastificadoTipo, 'Cara', 'Dorso') },
-      { l: 'Contraencolado', v: p.contraencolado === 'Sí' ? `Sí · ${p.espesor}` : 'No' },
-      { l: 'Alto brillo', v: p.altoBrillo },
-      { l: 'Engomado', v: p.engomado },
-      { l: 'Ventana', v: p.ventana === 'Sí' && p.ventanaTipo ? `Sí · ${p.ventanaTipo}` : p.ventana },
-      { l: 'Empaquetado', v: p.empaquetado },
-      p.observaciones ? { l: 'Observaciones', v: p.observaciones, ancho: true } : null
-    ]);
+    if (i > 0) { doc.addPage(); y = 14; }   // cada producto en su hoja
+    ensure(34 * k);
+    y += 2.5 * k;
+    fuente('bold', 7 * k, ROJO); doc.text(`PRODUCTO ${i + 1} DE ${d.productos.length}`, M, y + 2.5 * k);
+    fuente('bold', 12.5 * k); doc.text(`${formato}${p.modelo ? ' · ' + p.modelo : ''}`, M, y + 7.5 * k);
+    y += 9 * k;
+
+    subcategoria(1, 'Tamaño y cantidad');
+    cajas([['Medidas en mm (largo × ancho × alto)', `${txt(p.largo)} × ${txt(p.ancho)} × ${txt(p.alto)}`]].concat(COMPA ? [] : [['Cantidades a presupuestar (uds.)', String(p.cantidad || '').split(' / ').join('   |   ')]]));
+
+    subcategoria(2, 'Material');
+    cajas([['Cartón', p.carton], ['Contraencolado', p.contraencolado === 'Sí' ? `Sí · espesor ${txt(p.espesor)}` : 'No']]);
+
+    subcategoria(3, 'Impresión (tintas)', 16 * k);
+    tintas(p);
+
+    subcategoria(4, 'Acabados', 22 * k);
+    COMPA ? acabadosAplicados(p) : acabados(p);
+
+    subcategoria(5, COMPA ? 'Montaje' : 'Montaje y empaquetado');
+    cajas([['Engomado', p.engomado], ['Ventana', p.ventana === 'Sí' && p.ventanaTipo ? `Sí · ${p.ventanaTipo}` : p.ventana]].concat(COMPA ? [] : [['Empaquetado', p.empaquetado]]));
+    if (p.observaciones && !COMPA) destacado('Observaciones', p.observaciones);
+    if (COMPA && i === 0) disenoCompa();
   });
 
-  // Entrega
-  seccion('Entrega');
-  bloque([
-    { l: 'Fecha estimada', v: d.fechaEntrega ? d.fechaEntrega.split('-').reverse().join('/') : '' },
-    { l: 'Detalle', v: d.entrega, ancho: true }
-  ]);
-
-  // Diseño (solo si la muestra no es repetición)
-  if (d.muestra !== 'Repetición' && d.tipoTrabajo) {
-    seccion('Briefing de diseño');
-    bloque([
-      { l: 'Tipo de trabajo', v: d.tipoTrabajo },
-      d.referenciaAnterior ? { l: 'Ref. anterior', v: d.referenciaAnterior } : null,
-      d.queCambiar ? { l: 'Qué cambiar', v: d.queCambiar, ancho: true } : null,
-      d.descripcionDiseno ? { l: 'Descripción', v: d.descripcionDiseno, ancho: true } : null,
-      d.notas ? { l: 'Notas', v: d.notas, ancho: true } : null
-    ]);
-  }
-
+  if (!COMPA) {  // Entrega, diseño y archivos (una vez para todo el pedido)
+  y += 1.5 * k;
+  subcategoria(6, 'Entrega, diseño y archivos');
+  const diseno = d.tipoTrabajo ? [
+    d.tipoTrabajo,
+    d.referenciaAnterior ? 'Ref. anterior: ' + d.referenciaAnterior : '',
+    d.queCambiar ? 'Qué cambiar: ' + d.queCambiar : '',
+    d.descripcionDiseno || '',
+    d.notas ? 'Notas: ' + d.notas : ''
+  ].filter(Boolean).join('\n') : '';
   const nombresArch = d.nombresArchivos || files.map(f => f.name);
-  if (nombresArch.length) {
-    seccion('Archivos adjuntos');
-    bloque([{ l: 'Archivos', v: nombresArch.join(' · '), ancho: true }]);
-  }
+  cajas([['Detalle de entrega', d.entrega], diseno ? ['Diseño', diseno] : null, nombresArch.length ? ['Archivos adjuntos', nombresArch.join('\n')] : null].filter(Boolean));
 
+  }
   // Pie con numeración
   const n = doc.getNumberOfPages();
   for (let i = 1; i <= n; i++) {
     doc.setPage(i);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor(...GRIS);
     doc.text(`Jumarva · ${idPedido}`, M, 292);
-    doc.text(`Página ${i} de ${n}`, W - M, 292, { align: 'right' });
+    if (!COMPA) doc.text(`Página ${i} de ${n}`, W - M, 292, { align: 'right' });
   }
   return doc;
 }
@@ -3334,10 +4043,7 @@ function recogerDatos() {
     // Sección 5 — Briefing de diseño
     tipoTrabajo:        document.querySelector('.tipo-btn.active .tipo-label')?.textContent || '',
     referenciaAnterior: document.querySelector('#bloque-existente input[type=text]')?.value || '',
-    queCambiar:         document.querySelector('.tipo-btn.active .tipo-label')?.textContent === 'Diseño existente'
-                          ? (document.querySelector('#cambios-sino .sino-btn.active')?.textContent.trim() === 'Sí'
-                              ? document.getElementById('cambios-texto').value : 'Sin cambios')
-                          : '',
+    queCambiar:         document.querySelector('.tipo-btn.active .tipo-label')?.textContent === 'Diseño existente' ? textoCambios() : '',
     descripcionDiseno:  document.querySelector('#bloque-nuevo textarea:first-of-type')?.value || '',
     noQuiere:           '',
     logotipo:           '',
@@ -3410,7 +4116,14 @@ async function submitForm() {
       const nota = document.getElementById('bm-area').value.trim();
       if (modoPedido.tipo === 'repetir') {
         datos.repetidoDe = modoPedido.id;
-        datos.repeticionCambios = document.querySelector('#bm-sino .sino-btn.active')?.textContent.trim() === 'Con cambios' ? nota : 'Sin cambios';
+        if (respuestaRepeticion() === 'Sin cambios' && modoPedido.datos) datos.productos = JSON.parse(JSON.stringify(modoPedido.datos.productos));
+        const conCambios = respuestaRepeticion() === 'Con cambios';
+        datos.repeticionCambios = conCambios ? cambiosRepeticion() : 'Sin cambios';
+        const diseno = conCambios ? textoCambios() : '';
+        datos.tipoTrabajo = diseno || (conCambios && datos.notas) ? 'Diseño existente' : '';
+        datos.referenciaAnterior = datos.tipoTrabajo ? modoPedido.id : '';
+        datos.queCambiar = diseno;
+        datos.descripcionDiseno = '';
       } else {
         datos.editaId = modoPedido.id;
         datos.version = modoPedido.version + 1;
@@ -3539,8 +4252,7 @@ function nuevoPedido() {
   // Sección 5 — Briefing de diseño
   document.querySelectorAll('.tipo-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('bloque-existente').style.display = 'none';
-  document.getElementById('bloque-modificar').style.display = 'none';
-  document.querySelectorAll('#cambios-sino .sino-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('#cambios-tipo .chip').forEach(c => c.classList.remove('active'));
   document.querySelectorAll('#bloque-existente input, #bloque-existente textarea').forEach(el => el.value = '');
   document.getElementById('bloque-nuevo').style.display = 'none';
   document.querySelectorAll('#bloque-nuevo textarea').forEach(el => el.value = '');
@@ -3572,5 +4284,32 @@ function nuevoPedido() {
   <button class="btn-nuevo" id="btn-descargar-ficha" style="background:var(--red);margin-bottom:10px;display:none" onclick="descargarFicha()">Descargar ficha técnica (PDF)</button>
   <button class="btn-nuevo" onclick="nuevoPedido()">Crear nuevo pedido</button>
 </div>
+<div id="mu-modal">
+ <div class="mu-modal-card">
+  <div class="mu-pasos"><span class="ok">1 · Formulario rellenado ✓</span><span class="act">2 · Elegir diseño</span><span>3 · Enviado</span></div>
+  <h2>Elige el diseño que repite el cliente</h2>
+  <div id="mu-modal-cliente"></div>
+  <div id="muestras-panel" class="field">
+    <p class="field-hint" id="mu-info"></p>
+    <div id="mu-aviso" class="mu-aviso" style="display:none"></div>
+    <div id="mu-sug" class="mu-sug"></div>
+    <div class="mu-f">
+      <div class="mu-fechas"><select id="mu-modelo"></select><select id="mu-tipo"></select></div>
+      <div class="mu-fechas"><div><span class="field-hint">Desde</span><input id="mu-f1" type="date"></div><div><span class="field-hint">Hasta</span><input id="mu-f2" type="date"></div></div>
+    </div>
+    <div id="mu-grid" class="mu-grid"></div>
+    <button type="button" id="mu-mas" class="btn-add-producto" style="display:none"></button>
+    <div id="mu-elegido"></div>
+  </div>
+  <div class="mu-acciones">
+    <button type="button" id="mu-volver">Volver al formulario</button>
+    <button type="button" id="mu-sin">No encuentro el diseño: enviar sin él</button>
+    <button type="button" id="mu-confirmar" disabled>Enviar pedido con este diseño</button>
+  </div>
+ </div>
+</div>
+<script>window.MINIATURAS_MODO='drive'; window.MUESTRAS_REAL=true;</script>
+<script src="muestras.js?v=20261210081317"></script>
+<script src="galeria.js?v=20261210081318"></script>
 </body>
 </html>
