@@ -76,9 +76,16 @@
   // Pregunta quién lo lleva ahora, pide el motivo y «¿Seguro?»; el servidor cambia el pedido guardado y avisa por correo
   // a quien lo recibe, a quien lo deja y a Adrián.
   window.cambiarResponsableDesde = async function (p, btn) {
-    const txtBtn = btn && btn.textContent;
-    if (btn) { btn.disabled = true; btn.textContent = 'Un momento...'; }
+    // El menú se abre al instante; mientras se lee el pedido (y se prepara su ficha) los botones esperan
     let actuales = ['abel'], fichaPdf = '';
+    const f = document.createElement('div'); f.id = 'cr-fondo';
+    f.innerHTML = '<div class="cr-card" role="dialog" aria-modal="true"><h3>Cambiar de responsable</h3><p class="cr-msg">Cargando el pedido…</p>' +
+      '<div id="cr-opciones"></div>' +
+      '<label class="cr-lbl" for="cr-motivo">Motivo</label><textarea id="cr-motivo" rows="2" placeholder="Por qué cambia"></textarea>' +
+      '<div class="cr-err" id="cr-err"></div><div class="cr-bt"><button type="button" class="cr-no">Cancelar</button><button type="button" class="cr-si" disabled>Cambiar</button></div></div>';
+    document.body.appendChild(f);
+    const err = f.querySelector('#cr-err'), si = f.querySelector('.cr-si');
+    f.querySelector('.cr-no').onclick = () => f.remove();
     try {
       const r = await (await fetch(APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ accion: 'detallePedido', codigo: codigoActual || leerCodigo(), id: p.id }) })).json();
       if (!r.ok) throw new Error(r.error || 'No se encontró el pedido.');
@@ -88,29 +95,21 @@
       try { d.fechaPedido = r.pedido.fecha; fichaPdf = generarFichaPDF(d, r.pedido.id).output('datauristring').split(',')[1]; }
       catch (ef) { console.error('Ficha para el aviso:', ef); }
     } catch (e) {
-      if (btn) { btn.disabled = false; btn.textContent = txtBtn; }
-      window.alert('No se pudo leer el pedido: ' + e.message);
+      f.querySelector('.cr-msg').textContent = 'No se pudo leer el pedido: ' + e.message;
       return;
     }
-    if (btn) { btn.disabled = false; btn.textContent = txtBtn; }
-    const f = document.createElement('div'); f.id = 'cr-fondo';
-    f.innerHTML = '<div class="cr-card" role="dialog" aria-modal="true"><h3>Cambiar de responsable</h3><p class="cr-msg"></p>' +
-      '<label class="cr-lbl">¿Quién lo lleva a partir de ahora?</label>' +
-      '<label class="cr-op"><input type="checkbox" value="abel"> Abel (ofitec)</label><label class="cr-op"><input type="checkbox" value="rafa"> Rafa (comercial)</label>' +
-      '<label class="cr-lbl" for="cr-motivo">Motivo del cambio (obligatorio)</label><textarea id="cr-motivo" rows="3" placeholder="Por qué pasa a otra persona"></textarea>' +
-      '<div class="cr-err" id="cr-err"></div><div class="cr-bt"><button type="button" class="cr-no">Cancelar</button><button type="button" class="cr-si">Cambiar</button></div></div>';
-    f.querySelector('.cr-msg').textContent = 'Pedido ' + p.id + ' · ' + (p.cliente || '') + '. Ahora lo lleva ' + texto(actuales) + '. El pedido no se modifica: solo cambia quién lo hace.';
-    document.body.appendChild(f);
-    const err = f.querySelector('#cr-err');
-    const boxes = Array.from(f.querySelectorAll('input[type=checkbox]'));
-    const elegidos = () => boxes.filter(b => b.checked).map(b => b.value);
-    f.querySelector('.cr-no').onclick = () => f.remove();
-    const si = f.querySelector('.cr-si');
+    f.querySelector('.cr-msg').textContent = 'Pedido ' + p.id + ' · ' + (p.cliente || '') + '. Ahora lo lleva ' + texto(actuales) + '.';
+    // Solo se ofrecen las opciones distintas de la actual: «Pasar a …»
+    const OPC = [[['abel'], 'Pasar a Abel (ofitec)'], [['rafa'], 'Pasar a Rafa (comercial)'], [['abel', 'rafa'], 'Que lo lleven los dos']].filter(o => !igual(o[0], actuales));
+    f.querySelector('#cr-opciones').innerHTML = OPC.map((o, i) => '<label class="cr-op"><input type="radio" name="cr-quien" value="' + o[0].join(',') + '"' + (OPC.length === 1 ? ' checked' : '') + '> ' + o[1] + '</label>').join('');
+    si.disabled = false;
+    const boxes = Array.from(f.querySelectorAll('input[type=radio]'));
+    const elegidos = () => boxes.filter(b => b.checked).flatMap(b => b.value.split(','));
     let paso = 0;      // 0 = pide los datos, 1 = «¿Seguro?», 2 = enviando
     si.onclick = async () => {
       if (paso === 2) return;
       const sel = elegidos(), motivo = f.querySelector('#cr-motivo').value.trim();
-      if (!sel.length) { err.textContent = 'Elige quién lo lleva: Abel, Rafa o los dos.'; return; }
+      if (!sel.length) { err.textContent = 'Elige a quién pasa el pedido.'; return; }
       if (igual(sel, actuales)) { err.textContent = 'Ese pedido ya lo lleva ' + texto(actuales) + '.'; return; }
       if (motivo.length < 5) { err.textContent = 'Escribe el motivo (mínimo 5 letras).'; return; }
       if (paso === 0) {
