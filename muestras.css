@@ -17,6 +17,8 @@
 #muestras-panel .mu-f select, #muestras-panel .mu-f input { height: 44px; border: 1.5px solid #dcdfe4; border-radius: 12px; padding: 0 12px; font: inherit; font-size: 14px; background: #fff; min-width: 0; width: 100%; }
 .mu-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
 @media (max-width: 640px) { .mu-grid { grid-template-columns: 1fr 1fr; } }
+.mu-grid.mu-texto { grid-template-columns: 1fr; gap: 8px; }
+.mu-grid.mu-texto .mu-card { padding: 10px 14px; }
 .mu-card { background: #fff; border: 1.5px solid #dcdfe4; border-radius: 16px; padding: 8px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .mu-card:hover { border-color: #d92323; }
 .mu-card.sel { border-color: #d92323; background: #fff1f2; }

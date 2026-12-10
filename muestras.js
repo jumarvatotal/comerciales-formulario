@@ -23,16 +23,33 @@
   // las guarda en memoria y las pone en cada <img>. Cualquier otro valor → servidor local de la prueba.
   const modoDrive = () => window.MINIATURAS_MODO === 'drive';
   const IMG_MEM = new Map(); let COLA = [], TEMPO = null;
-  async function pedirMiniaturas(ids) {
-    const pendientes = [...new Set(ids)].filter(id => !IMG_MEM.has(id));
-    for (let i = 0; i < pendientes.length; i += 30) {
-      try {
-        const cod = (typeof codigoActual !== 'undefined' && codigoActual) || (typeof leerCodigo === 'function' ? leerCodigo() : '');
-        const r = await (await fetch(APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ accion: 'miniaturas', codigo: cod, ids: pendientes.slice(i, i + 30) }) })).json();
-        if (r && r.ok) Object.entries(r.imgs || {}).forEach(([id, b]) => IMG_MEM.set(Number(id), 'data:image/jpeg;base64,' + b));
-      } catch (e) { console.error('miniaturas:', e); }
+  // Caché en el navegador: las miniaturas ya vistas salen al instante la próxima vez (sin esperar al Apps Script)
+  const CACHE_PREF = 'mu_i_', CACHE_MAX = 400;
+  function cacheLeer(id) { try { return localStorage.getItem(CACHE_PREF + id) || ''; } catch (e) { return ''; } }
+  function cacheGuardar(id, b64) {
+    try { localStorage.setItem(CACHE_PREF + id, b64); }
+    catch (e) {   // lleno: se vacía lo guardado de miniaturas y se sigue sin caché
+      try { Object.keys(localStorage).filter(k => k.startsWith(CACHE_PREF)).slice(0, CACHE_MAX / 2).forEach(k => localStorage.removeItem(k)); } catch (e2) {}
     }
   }
+  async function pedirMiniaturas(ids) {
+    const unicos = [...new Set(ids)].filter(id => !IMG_MEM.has(id));
+    unicos.forEach(id => { const b = cacheLeer(id); if (b) IMG_MEM.set(id, 'data:image/jpeg;base64,' + b); });
+    const pendientes = unicos.filter(id => !IMG_MEM.has(id));
+    const lotes = [];
+    for (let i = 0; i < pendientes.length; i += 30) lotes.push(pendientes.slice(i, i + 30));
+    const cod = (typeof codigoActual !== 'undefined' && codigoActual) || (typeof leerCodigo === 'function' ? leerCodigo() : '');
+    await Promise.all(lotes.map(async lote => {   // los lotes se piden a la vez, no uno detrás de otro
+      try {
+        const r = await (await fetch(APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ accion: 'miniaturas', codigo: cod, ids: lote }) })).json();
+        if (r && r.ok) Object.entries(r.imgs || {}).forEach(([id, b]) => { IMG_MEM.set(Number(id), 'data:image/jpeg;base64,' + b); cacheGuardar(id, b); });
+      } catch (e) { console.error('miniaturas:', e); }
+    }));
+  }
+  // Pide por adelantado las de la página siguiente (sin esperar a que se pulse «Ver más»)
+  // MODO SIN IMÁGENES (formulario real): el diseño se elige de una lista de texto; la imagen buena la dibuja el PC del servidor desde el original
+  const SIN_IMG = () => window.MUESTRAS_SIN_IMAGENES === true;
+  const adelantar = lista => { if (!SIN_IMG() && modoDrive() && lista.length) pedirMiniaturas(lista.map(d => d.id)).catch(() => {}); };
   async function vaciarCola() {
     const lote = COLA; COLA = [];
     await pedirMiniaturas(lote.map(x => x.d.id));
@@ -40,6 +57,7 @@
   }
   // Pone la imagen de un diseño en un <img> (varias a la vez se piden juntas)
   function ponerImagen(img, d, ancho) {
+    if (SIN_IMG()) return;
     if (!modoDrive()) { img.src = urlImg(d, ancho); return; }
     if (IMG_MEM.has(d.id)) { img.src = IMG_MEM.get(d.id); return; }
     COLA.push({ img, d }); clearTimeout(TEMPO); TEMPO = setTimeout(vaciarCola, 40);
@@ -169,11 +187,11 @@
 
   function pintar() {
     const { out, conMed, L, A, H } = lista();
-    const grid = $('mu-grid'); grid.innerHTML = '';
+    const grid = $('mu-grid'); grid.innerHTML = ''; grid.classList.toggle('mu-texto', SIN_IMG());
     out.slice(0, mostrados).forEach(({ d, dif }) => {
       const card = el('div', 'mu-card' + (esElegido(d) ? ' sel' : ''));
-      const img = el('img'); ponerImagen(img, d); img.alt = ''; img.loading = 'lazy';
-      card.append(img, el('div', 'mu-n', d.nombre.replace(/\.pdf$/i, '')));
+      if (!SIN_IMG()) { const img = el('img'); ponerImagen(img, d); img.alt = ''; img.loading = 'lazy'; card.append(img); }
+      card.append(el('div', 'mu-n', d.nombre.replace(/\.pdf$/i, '')));
       const med = d.med ? d.med.filter(Boolean).join(' × ') + ' mm' + (d.cm ? ' (venía en cm)' : '') : 'sin medidas en el nombre';
       card.append(el('div', 'mu-m', fmtFecha(d.mod) + ' · ' + med));
       if (dif != null) card.append(el('span', 'mu-b mu-r', dif === 0 ? 'medidas iguales' : '≈ ' + Math.round(dif * 100) + ' % de diferencia'));
@@ -185,6 +203,7 @@
       grid.append(card);
     });
     if (!out.length) grid.append(el('p', 'field-hint', 'Ningún diseño con estos filtros.'));
+    setTimeout(() => adelantar(out.slice(mostrados, mostrados + PAGINA * 2).map(x => x.d)), 600);
     $('mu-info').textContent = out.length + ' diseño' + (out.length === 1 ? '' : 's') + ' · ' +
       (conMed ? 'de más parecido a menos en medidas a ' + L + '×' + A + (H ? '×' + H : '') + ' mm (las del producto)' : 'del más nuevo al más antiguo');
     const resto = out.length - mostrados;
@@ -193,7 +212,7 @@
 
   // La imagen del diseño elegido, en buena calidad, para meterla en el PDF de la ficha
   async function precargar(d) {
-    if (!d || d._data) return;
+    if (!d || d._data || SIN_IMG()) return;
     try {
       if (modoDrive()) { await pedirMiniaturas([d.id]); d._data = IMG_MEM.get(d.id) || ''; if (!d._data) return; }
       else {
@@ -207,10 +226,10 @@
     const box = $('mu-elegido'); box.innerHTML = '';
     $('mu-confirmar').disabled = !elegido;
     if (!elegido) return;
-    const img = el('img'); ponerImagen(img, elegido); img.alt = '';
     const t = el('div'); t.append(el('b', null, 'Diseño elegido'), el('div', null, elegido.nombre));
     const q = el('button', 'mu-quitar', 'Quitar'); q.type = 'button'; q.onclick = () => elegir(elegido);
-    box.append(img, t, q);
+    if (!SIN_IMG()) { const img = el('img'); ponerImagen(img, elegido); img.alt = ''; box.append(img); }
+    box.append(t, q);
   }
   function elegir(d) {
     elegido = esElegido(d) ? null : d;
@@ -380,7 +399,7 @@
     const d = _recoger();
     d.clienteFinal = clienteFinalActual();
     if (esRepeticion()) {
-      d.muestraElegida = elegido ? { nombre: elegido.nombre, ruta: elegido.ruta, imagen: modoDrive() ? '' : urlImg(elegido),
+      d.muestraElegida = elegido ? { nombre: elegido.nombre, ruta: elegido.ruta, imagen: (SIN_IMG() || modoDrive()) ? '' : urlImg(elegido),
                                      fecha: elegido.mod || 0,   // fecha del diseño (segundos): sale en el PDF de la compañera
                                      dataUrl: elegido._data || '', ancho: elegido._w || 0, alto: elegido._h || 0 } : null;
       d.sinDisenoElegido = !elegido;
@@ -444,7 +463,7 @@
     // Al enviar un pedido con diseño elegido: la hoja de la muestra (ficha reducida, 1 hoja, jsPDF) viaja con el pedido.
     // Apps Script la guarda y a las 6:00 une todas en un solo PDF (con pdf-lib). Así el aspecto es idéntico al de la ficha.
     // Solo se genera aquí (envío real, con los datos ya definitivos); «Mis pedidos» no la lleva (el servidor no guarda la imagen).
-    if (!opciones && d && d.muestraElegida && d.muestraElegida.dataUrl && !d.muestraPdf) {
+    if (!SIN_IMG() && !opciones && d && d.muestraElegida && d.muestraElegida.dataUrl && !d.muestraPdf) {
       try { d.muestraPdf = generarHojaMuestra(d, idPedido); }
       catch (e) { console.error('Hoja de la muestra:', e); d.muestraPdfError = String(e && e.message || e); }
     }
@@ -509,9 +528,10 @@
     const m = ULTIMO && ULTIMO.muestraElegida;
     if (m) {
       const f = fila('Diseño elegido, adjuntado como material del pedido:');
-      const box = el('div', 'mu-fila-diseno'); const img = el('img'); img.src = m.dataUrl || m.imagen; img.alt = '';
-      box.append(img, el('span', null, m.nombre)); f.lastChild.append(box); r.append(f);
-      r.append(fila('Mañana a las 6:00, el resumen de muestras para tu compañera incluirá este diseño.'));
+      const box = el('div', 'mu-fila-diseno');
+      if (!SIN_IMG()) { const img = el('img'); img.src = m.dataUrl || m.imagen; img.alt = ''; box.append(img); }
+      box.append(el('span', null, m.nombre)); f.lastChild.append(box); r.append(f);
+      r.append(fila('Mañana a las 6:00 se enviará la muestra de este diseño a tu compañera.'));
     } else if (ULTIMO && ULTIMO.sinDisenoElegido) {
       r.append(fila('Enviado sin diseño elegido (se localizará a mano).'));
     }
@@ -540,7 +560,7 @@
 
   // ───────── API para la pestaña «Diseños» (galeria.js): MISMA búsqueda que al elegir el diseño de una repetición, sin tocar el estado del formulario ─────────
   window.MUESTRAS_API = {
-    cargarDatos, urlImg, ponerImagen, fmtFecha, titulo, sinAcentos, limpia,
+    cargarDatos, urlImg, ponerImagen, adelantar, fmtFecha, titulo, sinAcentos, limpia,
     revendedores: () => REV,
     revendedorDe: (nombre, numero) => revendedorDe(nombre, numero),
     // Diseños de un cliente: por número, por nombre exacto (en cualquier carpeta) y sugerencias «¿Quizás es…?»
