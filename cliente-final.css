@@ -1,0 +1,5 @@
+#mu-resumen { text-align: left; max-width: 460px; margin: 6px auto 18px; background: #fff; border: 1px solid #e3e1dc; border-radius: 16px; padding: 14px 16px; font-size: 13px; color: #1a1a1a; }
+#mu-resumen h3 { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+#mu-resumen .mu-fila { display: flex; gap: 10px; margin: 8px 0; line-height: 1.4; }
+#mu-resumen .mu-ok { color: #1f6b3b; font-weight: 700; }
+#cf-final.error, #cf-otro.error { border-color: #d92323; background: #fff1f2; }

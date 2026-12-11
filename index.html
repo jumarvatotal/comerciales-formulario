@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icono/icon-192.png">
 <link rel="apple-touch-icon" href="icono/apple-touch-icon.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<meta name="app-version" content="2026-12-10-1140-muestras">
+<meta name="app-version" content="2026-12-11-1307-muestras">
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 // Actualización automática: al abrir, compara su versión con la publicada. Si hay una nueva, se recarga sola.
@@ -1359,8 +1359,7 @@ body.tema #sec-cliente .cliente-resultados, body.tema #sec-cliente .cliente-sele
 body.tema .section:not(#sec-cliente):not(#banner-modo) { background:#eeede9; border:1px solid #e0ded9; box-shadow:none; }
 body.tema .section:not(#sec-cliente) .section-header { border-bottom-color:#d9d7d1; }
 </style>
-<link rel="stylesheet" href="muestras.css?v=20261210114018">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<link rel="stylesheet" href="cliente-final.css?v=20261211130751">
 </head>
 <body class="tema t2">
 
@@ -1491,7 +1490,7 @@ body.tema .section:not(#sec-cliente) .section-header { border-bottom-color:#d9d7
   <label>Cliente final del pedido <span class="req">*</span></label>
   <select id="cf-final"></select>
   <input type="text" id="cf-otro" placeholder="Nombre del cliente final" style="display:none;margin-top:8px">
-  <p class="field-hint">Este cliente trabaja con revendedor: indica para quién es el pedido. Si no está en la lista, elige «Otro cliente final».</p>
+  <p class="field-hint">Este cliente trabaja con revendedor: indica para quiÃ©n es el pedido. Si no estÃ¡ en la lista, elige Â«Otro cliente finalÂ».</p>
 </div>
 <!-- Se rellenan solos al elegir el cliente (no se muestran) -->
     <input type="hidden" id="cliente">
@@ -3912,42 +3911,6 @@ function dibujarFichaPDF(d, idPedido, k) {
     y += h + 1.2 * k;
   };
 
-  const COMPA = !!window.__PDF_COMPA;   // ficha reducida para quien sube la muestra
-  const acabadosAplicados = p => {      // solo los acabados que realmente se aplican
-    const lados = (a, r) => a === 'Sí' && r === 'Sí' ? 'Cara y dorso' : a === 'Sí' ? 'Cara' : r === 'Sí' ? 'Dorso' : '';
-    const filas = [];
-    const acab = (nombre, a, r, tipo, tipoD) => {
-      const l = lados(a, r); if (!l) return;
-      let t = tipo || '';
-      if (a === 'Sí' && r === 'Sí' && tipoD) t = 'Cara ' + tipo + ' · Dorso ' + tipoD;
-      filas.push([nombre, l + (t ? ' · ' + t : '')]);
-    };
-    acab('Barnizado', p.barnizadoAnverso, p.barnizadoReverso, p.barnizadoTipo, p.barnizadoTipoDorso);
-    acab('Plastificado', p.plastificadoAnverso, p.plastificadoReverso, p.plastificadoTipo, p.plastificadoTipoDorso);
-    if (p.altoBrillo === 'Sí') filas.push(['Alto brillo', altoLados(p)]);
-    cajas(filas.length ? filas : [['Acabados', 'Sin acabados']]);
-  };
-  // En la ficha reducida el diseño elegido va en la misma hoja, en el espacio que queda debajo del primer producto
-  const disenoCompa = () => {
-    const m = d.muestraElegida;
-    if (!m || !m.dataUrl) return;
-    subcategoria(6, 'Diseño de referencia', 60 * k);
-    const nom = partir(m.nombre, ANCHO, 'bold', FS_VAL);
-    fuente('bold', FS_VAL); doc.text(nom, M, y + 3.2 * k);
-    y += nom.length * alturaLinea(FS_VAL) + 2.2 * k;
-    if (m.fecha) {   // fecha del diseño (última modificación del archivo original)
-      fuente('normal', FS_ETQ, GRIS); doc.text('Fecha del diseño: ' + new Date(m.fecha * 1000).toLocaleDateString('es-ES'), M, y + 0.6 * k);
-      y += 3.2 * k;
-    }
-    y += 1.5 * k;
-    const maxH = LIMITE - y - 3;
-    const r = (m.ancho && m.alto) ? m.ancho / m.alto : 1.4;
-    let w = ANCHO, h = w / r; if (h > maxH) { h = maxH; w = h * r; }
-    doc.setDrawColor(...LINEA); doc.setLineWidth(0.2);
-    doc.rect(M + (ANCHO - w) / 2 - 0.5, y - 0.5, w + 1, h + 1);
-    doc.addImage(m.dataUrl, 'JPEG', M + (ANCHO - w) / 2, y, w, h);
-    y += h + 2;
-  };
   // Caja destacada (observaciones, cambios): borde rojo discontinuo
   const destacado = (etiqueta, texto) => {
     const l = partir(texto, ANCHO - 6, 'normal', FS_VAL);
@@ -3961,10 +3924,10 @@ function dibujarFichaPDF(d, idPedido, k) {
   };
 
   // Datos generales
-  cajas([['Cliente', d.cliente + (d.clienteFinal ? ' · para ' + d.clienteFinal : ''), 2], ...(COMPA ? [] : [['Muestra', d.muestra]]), ['Fecha de entrega', d.fechaEntrega ? d.fechaEntrega.split('-').reverse().join('/') : '']]);
+  cajas([['Cliente', d.cliente + (d.clienteFinal ? ' Â· para ' + d.clienteFinal : ''), 2], ['Muestra', d.muestra], ['Fecha de entrega', d.fechaEntrega ? d.fechaEntrega.split('-').reverse().join('/') : '']]);
   cajas([['ID de pedido', idPedido, 2], ['Nº de cliente', d.numeroCliente || 'Nuevo / pendiente', 2]]);
   if (Number(d.version) > 1) destacado('Pedido editado', `Versión ${d.version}. Sustituye a la anterior. Cambios: ${d.motivoEdicion || '—'}`);
-  if (d.repetidoDe && !COMPA) destacado('Repetición de ' + d.repetidoDe, d.repeticionCambios && d.repeticionCambios !== 'Sin cambios' ? 'Con cambios: ' + d.repeticionCambios : 'Sin cambios');
+  if (d.repetidoDe) destacado('Repetición de ' + d.repetidoDe, d.repeticionCambios && d.repeticionCambios !== 'Sin cambios' ? 'Con cambios: ' + d.repeticionCambios : 'Sin cambios');
 
   // Productos
   d.productos.forEach((p, i) => {
@@ -3977,7 +3940,7 @@ function dibujarFichaPDF(d, idPedido, k) {
     y += 9 * k;
 
     subcategoria(1, 'Tamaño y cantidad');
-    cajas([['Medidas en mm (largo × ancho × alto)', `${txt(p.largo)} × ${txt(p.ancho)} × ${txt(p.alto)}`]].concat(COMPA ? [] : [['Cantidades a presupuestar (uds.)', String(p.cantidad || '').split(' / ').join('   |   ')]]));
+    cajas([['Medidas en mm (largo × ancho × alto)', `${txt(p.largo)} × ${txt(p.ancho)} × ${txt(p.alto)}`], ['Cantidades a presupuestar (uds.)', String(p.cantidad || '').split(' / ').join('   |   ')]]);
 
     subcategoria(2, 'Material');
     cajas([['Cartón', p.carton], ['Contraencolado', p.contraencolado === 'Sí' ? `Sí · espesor ${txt(p.espesor)}` : 'No']]);
@@ -3986,15 +3949,14 @@ function dibujarFichaPDF(d, idPedido, k) {
     tintas(p);
 
     subcategoria(4, 'Acabados', 22 * k);
-    COMPA ? acabadosAplicados(p) : acabados(p);
+    acabados(p);
 
-    subcategoria(5, COMPA ? 'Montaje' : 'Montaje y empaquetado');
-    cajas([['Engomado', p.engomado], ['Ventana', p.ventana === 'Sí' && p.ventanaTipo ? `Sí · ${p.ventanaTipo}` : p.ventana]].concat(COMPA ? [] : [['Empaquetado', p.empaquetado]]));
-    if (p.observaciones && !COMPA) destacado('Observaciones', p.observaciones);
-    if (COMPA && i === 0) disenoCompa();
+    subcategoria(5, 'Montaje y empaquetado');
+    cajas([['Engomado', p.engomado], ['Ventana', p.ventana === 'Sí' && p.ventanaTipo ? `Sí · ${p.ventanaTipo}` : p.ventana], ['Empaquetado', p.empaquetado]]);
+    if (p.observaciones) destacado('Observaciones', p.observaciones);
   });
 
-  if (!COMPA) {  // Entrega, diseño y archivos (una vez para todo el pedido)
+  // Entrega, diseño y archivos (una vez para todo el pedido)
   y += 1.5 * k;
   subcategoria(6, 'Entrega, diseño y archivos');
   const diseno = d.tipoTrabajo ? [
@@ -4007,14 +3969,13 @@ function dibujarFichaPDF(d, idPedido, k) {
   const nombresArch = d.nombresArchivos || files.map(f => f.name);
   cajas([['Detalle de entrega', d.entrega], diseno ? ['Diseño', diseno] : null, nombresArch.length ? ['Archivos adjuntos', nombresArch.join('\n')] : null].filter(Boolean));
 
-  }
   // Pie con numeración
   const n = doc.getNumberOfPages();
   for (let i = 1; i <= n; i++) {
     doc.setPage(i);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor(...GRIS);
     doc.text(`Jumarva · ${idPedido}`, M, 292);
-    if (!COMPA) doc.text(`Página ${i} de ${n}`, W - M, 292, { align: 'right' });
+    doc.text(`Página ${i} de ${n}`, W - M, 292, { align: 'right' });
   }
   return doc;
 }
@@ -4297,33 +4258,8 @@ function nuevoPedido() {
   <button class="btn-nuevo" id="btn-descargar-ficha" style="background:var(--red);margin-bottom:10px;display:none" onclick="descargarFicha()">Descargar ficha técnica (PDF)</button>
   <button class="btn-nuevo" onclick="nuevoPedido()">Crear nuevo pedido</button>
 </div>
-<link rel="stylesheet" href="cambio-responsable.css?v=20261210114018">
-<script src="cambio-responsable.js?v=20261210114018"></script>
-<div id="mu-modal">
- <div class="mu-modal-card">
-  <div class="mu-pasos"><span class="ok">1 · Formulario rellenado ✓</span><span class="act">2 · Elegir diseño</span><span>3 · Enviado</span></div>
-  <h2>Elige el diseño que repite el cliente</h2>
-  <div id="mu-modal-cliente"></div>
-  <div id="muestras-panel" class="field">
-    <p class="field-hint" id="mu-info"></p>
-    <div id="mu-aviso" class="mu-aviso" style="display:none"></div>
-    <div id="mu-sug" class="mu-sug"></div>
-    <div class="mu-f">
-      <div class="mu-fechas"><select id="mu-modelo"></select><select id="mu-tipo"></select></div>
-      <div class="mu-fechas"><div><span class="field-hint">Desde</span><input id="mu-f1" type="date"></div><div><span class="field-hint">Hasta</span><input id="mu-f2" type="date"></div></div>
-    </div>
-    <div id="mu-grid" class="mu-grid"></div>
-    <button type="button" id="mu-mas" class="btn-add-producto" style="display:none"></button>
-    <div id="mu-elegido"></div>
-  </div>
-  <div class="mu-acciones">
-    <button type="button" id="mu-volver">Volver al formulario</button>
-    <button type="button" id="mu-sin">No encuentro el diseño: enviar sin él</button>
-    <button type="button" id="mu-confirmar" disabled>Enviar pedido con este diseño</button>
-  </div>
- </div>
-</div>
-<script>window.MUESTRAS_SIN_IMAGENES=true; window.MUESTRAS_REAL=true;</script>
-<script src="muestras.js?v=20261210114018"></script>
+<link rel="stylesheet" href="cambio-responsable.css?v=20261211130751">
+<script src="cambio-responsable.js?v=20261211130751"></script>
+<script src="cliente-final.js?v=20261211130751"></script>
 </body>
 </html>
