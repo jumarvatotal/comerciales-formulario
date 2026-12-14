@@ -40,7 +40,15 @@
   });
   const origNuevo = window.nuevoPedido;
   if (typeof origNuevo === 'function') window.nuevoPedido = function () { destinoOriginal = null; window.__cambioResp = null; aviso(''); return origNuevo.apply(this, arguments); };
-  document.addEventListener('change', e => { if (e.target && /^dest-(abel|rafa)$/.test(e.target.id)) aviso(''); });
+  // Un pedido lo lleva UNA sola persona (Abel o Rafa), nunca las dos a la vez: al marcar una se desmarca la otra
+  document.addEventListener('change', e => {
+    if (!e.target || !/^dest-(abel|rafa)$/.test(e.target.id)) return;
+    aviso('');
+    if (e.target.checked) {
+      const otro = document.getElementById(e.target.id === 'dest-abel' ? 'dest-rafa' : 'dest-abel');
+      if (otro) otro.checked = false;
+    }
+  });
 
   // ── los datos del cambio viajan con el pedido (el servidor vuelve a comprobarlos con lo que tiene guardado) ──
   const origRecoger = window.recogerDatos;
@@ -100,7 +108,7 @@
     }
     f.querySelector('.cr-msg').textContent = 'Pedido ' + p.id + ' · ' + (p.cliente || '') + '. Ahora lo lleva ' + texto(actuales) + '.';
     // Solo se ofrecen las opciones distintas de la actual: «Pasar a …»
-    const OPC = [[['abel'], 'Pasar a Abel (ofitec)'], [['rafa'], 'Pasar a Rafa (comercial)'], [['abel', 'rafa'], 'Que lo lleven los dos']].filter(o => !igual(o[0], actuales));
+    const OPC = [[['abel'], 'Pasar a Abel (ofitec)'], [['rafa'], 'Pasar a Rafa (comercial)']].filter(o => !igual(o[0], actuales));
     f.querySelector('#cr-opciones').innerHTML = OPC.map((o, i) => '<label class="cr-op"><input type="radio" name="cr-quien" value="' + o[0].join(',') + '"' + (OPC.length === 1 ? ' checked' : '') + '> ' + o[1] + '</label>').join('');
     si.disabled = false;
     const boxes = Array.from(f.querySelectorAll('input[type=radio]'));
