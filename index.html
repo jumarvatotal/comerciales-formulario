@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icono/icon-192.png">
 <link rel="apple-touch-icon" href="icono/apple-touch-icon.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<meta name="app-version" content="2026-12-14-0958-muestras">
+<meta name="app-version" content="2026-12-14-1232-muestras">
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 // Actualización automática: al abrir, compara su versión con la publicada. Si hay una nueva, se recarga sola.
@@ -1359,7 +1359,7 @@ body.tema #sec-cliente .cliente-resultados, body.tema #sec-cliente .cliente-sele
 body.tema .section:not(#sec-cliente):not(#banner-modo) { background:#eeede9; border:1px solid #e0ded9; box-shadow:none; }
 body.tema .section:not(#sec-cliente) .section-header { border-bottom-color:#d9d7d1; }
 </style>
-<link rel="stylesheet" href="cliente-final.css?v=20261214095854">
+<link rel="stylesheet" href="cliente-final.css?v=20261214123225">
 </head>
 <body class="tema t2">
 
@@ -1801,7 +1801,7 @@ const altoLados = p => {
 };
 const ESPESORES = ['0,7','1,3','2,2'];
 
-const ENGOMADO_OPCIONES = ['No va engomado','1P','2P','3P','4P','Fondo automático','6P','Lineal (L)','Doble Baranda (DB)','Automontable'];
+const ENGOMADO_OPCIONES = ['No va engomado','1P','2P','3P','4P','Fondo automático','6P','Lineal (L)','Doble Baranda (DB)'];
 
 // ── ENGOMADO SEGÚN LA CAJA ──────────────────────────────
 // Clave: «formato», «formato|modelo» o «formato|modelo|pieza». Se usa la más concreta que exista.
@@ -1812,12 +1812,12 @@ const ENGOMADO_REGLAS = {
   'tarta|Niza': ['Doble Baranda (DB)'], 'tarta|Orleans': ['4P','6P'], 'tarta|París': SIN_ENG, 'tarta|París + Solapa': SIN_ENG,
   'tarta|Prisma': ['Lineal (L)'], 'tarta|Venecia': SIN_ENG,
   'pasta|Berlín': ['2P'], 'pasta|Munich': SIN_ENG, 'pasta|Sofia': ['3P'], 'pasta|Londres': ['1P'],
-  'pasta|Luxe': ['4P','Automontable'], 'pasta|Niza|Tapa': ['Doble Baranda (DB)'], 'pasta|Niza|Base': SIN_ENG, 'pasta|Roma|Tapa': ['4P'], 'pasta|Roma|Base': SIN_ENG,
+  'pasta|Luxe': ['4P','No va engomado'], 'pasta|Niza|Tapa': ['Doble Baranda (DB)'], 'pasta|Niza|Base': SIN_ENG, 'pasta|Roma|Tapa': ['4P'], 'pasta|Roma|Base': SIN_ENG,
   'brazo|Berlín': ['2P'], 'brazo|Londres': ['Lineal (L)'], 'brazo|Orleans': ['4P'], 'brazo|París': SIN_ENG,
   'brazo|Venecia': SIN_ENG, 'brazo|Luxe': SIN_ENG, 'brazo|Clásica con asa': SIN_ENG, 'brazo|Clásica sin asa': SIN_ENG, 'brazo|Niza': ['Doble Baranda (DB)'],
   'catering|Tapas': ['Doble Baranda (DB)'], 'catering|Bases': SIN_ENG,
   'coca|Orleans': ['4P','6P'], 'coca|Roma|Tapa': ['4P'], 'coca|Roma|Base': SIN_ENG,
-  'turron|Luxe': ['4P'], 'turron|Niza': ['Automontable'],
+  'turron|Luxe': ['No va engomado','4P'], 'turron|Niza': SIN_ENG,
   'roscones|Tapa Roma': ['4P'], 'roscones|Base Roma': SIN_ENG, 'roscones|Base Niza': SIN_ENG, 'roscones|Tapa Niza': SIN_ENG,
   'panettone|Viena': ['4P','3P'], 'panettone|Zurich': ['Lineal (L)'],
   'panettone|Turín|Tapa': ['Doble Baranda (DB)'], 'panettone|Turín|Base': ['Lineal (L)','3P'],
@@ -4286,8 +4286,8 @@ function nuevoPedido() {
   <button class="btn-nuevo" id="btn-descargar-ficha" style="background:var(--red);margin-bottom:10px;display:none" onclick="descargarFicha()">Descargar ficha técnica (PDF)</button>
   <button class="btn-nuevo" onclick="nuevoPedido()">Crear nuevo pedido</button>
 </div>
-<link rel="stylesheet" href="cambio-responsable.css?v=20261214095854">
-<script src="cambio-responsable.js?v=20261214095854"></script>
-<script src="cliente-final.js?v=20261214095854"></script>
+<link rel="stylesheet" href="cambio-responsable.css?v=20261214123225">
+<script src="cambio-responsable.js?v=20261214123225"></script>
+<script src="cliente-final.js?v=20261214123225"></script>
 </body>
 </html>
