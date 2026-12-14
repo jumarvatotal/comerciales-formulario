@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icono/icon-192.png">
 <link rel="apple-touch-icon" href="icono/apple-touch-icon.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<meta name="app-version" content="2026-12-14-0657-muestras">
+<meta name="app-version" content="2026-12-14-0825-muestras">
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 // Actualización automática: al abrir, compara su versión con la publicada. Si hay una nueva, se recarga sola.
@@ -1359,7 +1359,7 @@ body.tema #sec-cliente .cliente-resultados, body.tema #sec-cliente .cliente-sele
 body.tema .section:not(#sec-cliente):not(#banner-modo) { background:#eeede9; border:1px solid #e0ded9; box-shadow:none; }
 body.tema .section:not(#sec-cliente) .section-header { border-bottom-color:#d9d7d1; }
 </style>
-<link rel="stylesheet" href="cliente-final.css?v=20261214065748">
+<link rel="stylesheet" href="cliente-final.css?v=20261214082531">
 </head>
 <body class="tema t2">
 
@@ -1769,7 +1769,7 @@ function setTipo_tipografia(el) {
 
 // ── DATOS PARA PRODUCTOS ────────────────────────────────
 const modelos = {
-  brazo:    ['Berlín','Londres','Luxe','Niza','Orleans','París','Venecia'],
+  brazo:    ['Berlín','Clásica con asa','Londres','Luxe','Niza','Orleans','París','Venecia'],
   catering: ['Tapas','Bases'],
   coca:     ['Orleans','Roma'],
   mona:     ['Lyon','Prisma','Oslo'],
@@ -1920,6 +1920,7 @@ function crearTarjetaProducto() {
           <div class="field" style="margin-bottom:0"><label>Ancho</label><input type="number" placeholder="150" min="0" class="p-ancho"></div>
           <div class="field" style="margin-bottom:0"><label>Alto</label><input type="number" placeholder="80" min="0" class="p-alto"></div>
         </div>
+        <p class="field-hint p-medidas-nota" style="display:none"></p>
       </div>
       <div class="field" style="margin-bottom:0">
         <label>Cantidad de unidades <span class="req">*</span></label>
@@ -2221,7 +2222,20 @@ function reglaEngomado(card) {
   const medida = ['.p-largo','.p-ancho','.p-alto'].map(s => Number(card.querySelector(s).value)).join('x');
   return ENGOMADO_MEDIDA[`${f}|${m}|${medida}`] || ENGOMADO_REGLAS[`${f}|${m}|${p}`] || ENGOMADO_REGLAS[`${f}|${m}`] || ENGOMADO_REGLAS[f] || null;
 }
+// Medidas (largo×ancho×alto) de las que ya existe troquel en modelos que solo tienen unas pocas. Es un aviso: no bloquea el envío.
+const MEDIDAS_TROQUEL = { 'brazo|Clásica con asa': [[330, 80, 70], [410, 85, 80]] };
+function actualizarNotaMedidas(card) {
+  const nota = card.querySelector('.p-medidas-nota'); if (!nota) return;
+  const lista = MEDIDAS_TROQUEL[formatoDe(card) + '|' + modeloDe(card)];
+  if (!lista) { nota.style.display = 'none'; return; }
+  const v = ['.p-largo', '.p-ancho', '.p-alto'].map(s => Number(card.querySelector(s).value));
+  const lleno = v.every(x => x > 0), hay = lista.some(m => m.join('x') === v.join('x'));
+  nota.style.display = 'block';
+  nota.style.color = (lleno && !hay) ? 'var(--red)' : '';
+  nota.textContent = 'Medidas con troquel: ' + lista.map(m => m.join(' × ')).join(' y ') + ' mm.' + ((lleno && !hay) ? ' Esta medida no tiene troquel: haría falta un troquel nuevo.' : '');
+}
 function aplicarEngomado(card) {
+  actualizarNotaMedidas(card);
   const regla = reglaEngomado(card), grupo = card.querySelector('.p-engomado-group');
   const nueva = regla ? formatoDe(card) + '|' + regla.join(',') : '';
   const cambia = (card.dataset.engRegla || '') !== nueva;
@@ -4264,8 +4278,8 @@ function nuevoPedido() {
   <button class="btn-nuevo" id="btn-descargar-ficha" style="background:var(--red);margin-bottom:10px;display:none" onclick="descargarFicha()">Descargar ficha técnica (PDF)</button>
   <button class="btn-nuevo" onclick="nuevoPedido()">Crear nuevo pedido</button>
 </div>
-<link rel="stylesheet" href="cambio-responsable.css?v=20261214065748">
-<script src="cambio-responsable.js?v=20261214065748"></script>
-<script src="cliente-final.js?v=20261214065748"></script>
+<link rel="stylesheet" href="cambio-responsable.css?v=20261214082531">
+<script src="cambio-responsable.js?v=20261214082531"></script>
+<script src="cliente-final.js?v=20261214082531"></script>
 </body>
 </html>
