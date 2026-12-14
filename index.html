@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icono/icon-192.png">
 <link rel="apple-touch-icon" href="icono/apple-touch-icon.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<meta name="app-version" content="2026-12-14-0825-muestras">
+<meta name="app-version" content="2026-12-14-0858-muestras">
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 // Actualización automática: al abrir, compara su versión con la publicada. Si hay una nueva, se recarga sola.
@@ -1359,7 +1359,7 @@ body.tema #sec-cliente .cliente-resultados, body.tema #sec-cliente .cliente-sele
 body.tema .section:not(#sec-cliente):not(#banner-modo) { background:#eeede9; border:1px solid #e0ded9; box-shadow:none; }
 body.tema .section:not(#sec-cliente) .section-header { border-bottom-color:#d9d7d1; }
 </style>
-<link rel="stylesheet" href="cliente-final.css?v=20261214082531">
+<link rel="stylesheet" href="cliente-final.css?v=20261214085809">
 </head>
 <body class="tema t2">
 
@@ -1769,7 +1769,7 @@ function setTipo_tipografia(el) {
 
 // ── DATOS PARA PRODUCTOS ────────────────────────────────
 const modelos = {
-  brazo:    ['Berlín','Clásica con asa','Londres','Luxe','Niza','Orleans','París','Venecia'],
+  brazo:    ['Berlín','Clásica con asa','Clásica sin asa','Londres','Luxe','Niza','Orleans','París','Venecia'],
   catering: ['Tapas','Bases'],
   coca:     ['Orleans','Roma'],
   mona:     ['Lyon','Prisma','Oslo'],
@@ -1813,7 +1813,7 @@ const ENGOMADO_REGLAS = {
   'pasta|Berlín': ['2P'], 'pasta|Munich': SIN_ENG, 'pasta|Sofia': ['2P'], 'pasta|Londres': ['Lineal (L)'],
   'pasta|Luxe': ['4P','Automontable'], 'pasta|Niza': ['2P','Automontable'], 'pasta|Roma|Tapa': ['4P'], 'pasta|Roma|Base': SIN_ENG,
   'brazo|Berlín': ['2P'], 'brazo|Londres': ['Lineal (L)'], 'brazo|Orleans': ['4P'], 'brazo|París': SIN_ENG,
-  'brazo|Venecia': SIN_ENG, 'brazo|Luxe': SIN_ENG, 'brazo|Niza': ['Doble Baranda (DB)'],
+  'brazo|Venecia': SIN_ENG, 'brazo|Luxe': SIN_ENG, 'brazo|Clásica con asa': SIN_ENG, 'brazo|Clásica sin asa': SIN_ENG, 'brazo|Niza': ['Doble Baranda (DB)'],
   'catering|Tapas': ['Doble Baranda (DB)'], 'catering|Bases': SIN_ENG,
   'coca|Orleans': ['4P','6P'], 'coca|Roma|Tapa': ['4P'], 'coca|Roma|Base': SIN_ENG,
   'turron|Luxe': ['4P'], 'turron|Niza': ['Automontable'],
@@ -2223,7 +2223,11 @@ function reglaEngomado(card) {
   return ENGOMADO_MEDIDA[`${f}|${m}|${medida}`] || ENGOMADO_REGLAS[`${f}|${m}|${p}`] || ENGOMADO_REGLAS[`${f}|${m}`] || ENGOMADO_REGLAS[f] || null;
 }
 // Medidas (largo×ancho×alto) de las que ya existe troquel en modelos que solo tienen unas pocas. Es un aviso: no bloquea el envío.
-const MEDIDAS_TROQUEL = { 'brazo|Clásica con asa': [[330, 80, 70], [410, 85, 80]] };
+// (según la carpeta de trazados: CAJA BRAZO\CLÁSICA CON ASAS y CLÁSICA SIN ASAS)
+const MEDIDAS_TROQUEL = {
+  'brazo|Clásica con asa': [[240, 70, 60], [265, 75, 70], [330, 80, 70], [400, 140, 90], [400, 140, 160], [410, 85, 80], [460, 150, 100]],
+  'brazo|Clásica sin asa': [[200, 70, 70], [265, 65, 65], [380, 80, 60]]
+};
 function actualizarNotaMedidas(card) {
   const nota = card.querySelector('.p-medidas-nota'); if (!nota) return;
   const lista = MEDIDAS_TROQUEL[formatoDe(card) + '|' + modeloDe(card)];
@@ -4278,8 +4282,8 @@ function nuevoPedido() {
   <button class="btn-nuevo" id="btn-descargar-ficha" style="background:var(--red);margin-bottom:10px;display:none" onclick="descargarFicha()">Descargar ficha técnica (PDF)</button>
   <button class="btn-nuevo" onclick="nuevoPedido()">Crear nuevo pedido</button>
 </div>
-<link rel="stylesheet" href="cambio-responsable.css?v=20261214082531">
-<script src="cambio-responsable.js?v=20261214082531"></script>
-<script src="cliente-final.js?v=20261214082531"></script>
+<link rel="stylesheet" href="cambio-responsable.css?v=20261214085809">
+<script src="cambio-responsable.js?v=20261214085809"></script>
+<script src="cliente-final.js?v=20261214085809"></script>
 </body>
 </html>
