@@ -92,7 +92,7 @@
       const d = (r.pedido && r.pedido.datos) || {};
       if (d.destinos && d.destinos.length) actuales = d.destinos.slice();
       // La ficha técnica en PDF viaja con el cambio para que el servidor la adjunte al correo de quien lo recibe
-      try { d.fechaPedido = r.pedido.fecha; fichaPdf = generarFichaPDF(d, r.pedido.id).output('datauristring').split(',')[1]; }
+      try { d.fechaPedido = r.pedido.fecha; fichaPdf = generarFichaPDF(d, r.pedido.id, true).output('datauristring').split(',')[1]; }
       catch (ef) { console.error('Ficha para el aviso:', ef); }
     } catch (e) {
       f.querySelector('.cr-msg').textContent = 'No se pudo leer el pedido: ' + e.message;

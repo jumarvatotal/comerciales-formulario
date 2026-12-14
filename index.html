@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icono/icon-192.png">
 <link rel="apple-touch-icon" href="icono/apple-touch-icon.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<meta name="app-version" content="2026-12-11-1307-muestras">
+<meta name="app-version" content="2026-12-14-0557-muestras">
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 // Actualización automática: al abrir, compara su versión con la publicada. Si hay una nueva, se recarga sola.
@@ -1359,7 +1359,7 @@ body.tema #sec-cliente .cliente-resultados, body.tema #sec-cliente .cliente-sele
 body.tema .section:not(#sec-cliente):not(#banner-modo) { background:#eeede9; border:1px solid #e0ded9; box-shadow:none; }
 body.tema .section:not(#sec-cliente) .section-header { border-bottom-color:#d9d7d1; }
 </style>
-<link rel="stylesheet" href="cliente-final.css?v=20261211130751">
+<link rel="stylesheet" href="cliente-final.css?v=20261214055759">
 </head>
 <body class="tema t2">
 
@@ -3764,20 +3764,24 @@ let ultimaFicha = null;
 
 // Cada producto va en su propia hoja. Se dibuja a tamaño normal y, si algún producto no cabe en su hoja,
 // se reduce un poco (hasta un 60 %). Si aun así no cabe, se deja a tamaño normal y ocupa las hojas que necesite.
-function generarFichaPDF(d, idPedido) {
+// color = true → ficha a color (la usa el cambio de responsable). Por defecto, ficha en BLANCO Y NEGRO para imprimir.
+function generarFichaPDF(d, idPedido, color) {
   if (!window.jspdf) throw new Error('No se pudo cargar la librería de PDF');
   const hojas = Math.max(1, (d.productos || []).length);
   for (let i = 0; i <= 8; i++) {
-    const doc = dibujarFichaPDF(d, idPedido, 1 - i * 0.05);
+    const doc = dibujarFichaPDF(d, idPedido, 1 - i * 0.05, color);
     if (doc.getNumberOfPages() <= hojas) return doc;
   }
-  return dibujarFichaPDF(d, idPedido, 1);
+  return dibujarFichaPDF(d, idPedido, 1, color);
 }
 
-function dibujarFichaPDF(d, idPedido, k) {
+function dibujarFichaPDF(d, idPedido, k, color) {
   const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
   const M = 12, W = 210, ANCHO = W - M * 2, LIMITE = 284;
-  const ROJO = [232, 32, 26], NEGRO = [26, 26, 26], GRIS = [110, 110, 110], LINEA = [190, 190, 190];
+  const BN = !color;
+  // En blanco y negro: textos y líneas oscuros (sin rojo), fondos grises muy claros
+  const ROJO = BN ? [0, 0, 0] : [232, 32, 26], NEGRO = BN ? [0, 0, 0] : [26, 26, 26], GRIS = BN ? [60, 60, 60] : [110, 110, 110],
+        LINEA = BN ? [105, 105, 105] : [190, 190, 190], TENUE = BN ? [95, 95, 95] : [150, 150, 150];
   const FS_ETQ = 7.5 * k, FS_VAL = 8.5 * k;
   const LH = FS_VAL * 0.42;          // alto de una línea de texto (mm)
   const PAD = 1.3 * k;
@@ -3785,9 +3789,9 @@ function dibujarFichaPDF(d, idPedido, k) {
 
   // Cabecera compacta
   // En gris claro (no rojo macizo) para gastar menos tinta al imprimir
-  doc.setFillColor(228, 226, 220);
+  doc.setFillColor(...(BN ? [225, 225, 225] : [228, 226, 220]));
   doc.rect(0, 0, W, 16, 'F');
-  doc.setTextColor(51, 50, 47);
+  doc.setTextColor(...(BN ? [0, 0, 0] : [51, 50, 47]));
   doc.setFont('helvetica', 'bold'); doc.setFontSize(15);
   doc.text('JUMARVA', M, 10.5);
   doc.setFont('helvetica', 'normal'); doc.setFontSize(8);
@@ -3858,7 +3862,9 @@ function dibujarFichaPDF(d, idPedido, k) {
     lados.forEach(([nombre, l], i) => {
       const x = M + i * (w + 2);
       // cara en rojo suave, dorso en gris: se distinguen sin ser estridentes
-      const [fondo, tinta, borde] = i ? [[228, 226, 220], [51, 50, 47], [201, 199, 192]] : [[251, 222, 220], [158, 28, 24], [239, 180, 176]];
+      // en blanco y negro: la cara lleva borde negro grueso y fondo gris; el dorso, borde gris
+      const [fondo, tinta, borde] = BN ? (i ? [[232, 232, 232], [0, 0, 0], [105, 105, 105]] : [[205, 205, 205], [0, 0, 0], [0, 0, 0]])
+                                       : (i ? [[228, 226, 220], [51, 50, 47], [201, 199, 192]] : [[251, 222, 220], [158, 28, 24], [239, 180, 176]]);
       doc.setFillColor(...fondo); doc.rect(x, y, w, cabH, 'F');
       fuente('bold', 11 * k, tinta); doc.text(nombre, x + 2.5, y + 5 * k);
       fuente('bold', 9 * k, tinta); doc.text(l.total, x + w - 2.5, y + 4.8 * k, { align: 'right' });
@@ -3882,9 +3888,9 @@ function dibujarFichaPDF(d, idPedido, k) {
       if (tipoD) tipo = 'Cara ' + tipo + ' · Dorso ' + tipoD;
       let x = M;
       [[nombre, anchos[0], 'bold', NEGRO],
-       [a === 'Sí' ? 'SÍ' : '-', anchos[1], a === 'Sí' ? 'bold' : 'normal', a === 'Sí' ? NEGRO : [150, 150, 150]],
-       [r === 'Sí' ? 'SÍ' : '-', anchos[2], r === 'Sí' ? 'bold' : 'normal', r === 'Sí' ? NEGRO : [150, 150, 150]],
-       [hay ? txt(tipo) : '-', anchos[3], hay ? 'normal' : 'normal', hay ? NEGRO : [150, 150, 150]]].forEach(([t, w, estilo, color], i) => {
+       [a === 'Sí' ? 'SÍ' : '-', anchos[1], a === 'Sí' ? 'bold' : 'normal', a === 'Sí' ? NEGRO : TENUE],
+       [r === 'Sí' ? 'SÍ' : '-', anchos[2], r === 'Sí' ? 'bold' : 'normal', r === 'Sí' ? NEGRO : TENUE],
+       [hay ? txt(tipo) : '-', anchos[3], hay ? 'normal' : 'normal', hay ? NEGRO : TENUE]].forEach(([t, w, estilo, color], i) => {
         doc.setDrawColor(...LINEA); doc.rect(x, y, w, h);
         fuente(estilo, FS_VAL, color);
         doc.text(t, i ? x + w / 2 : x + 2.5, y + 3.7 * k, { align: i ? 'center' : 'left' });
@@ -3906,7 +3912,7 @@ function dibujarFichaPDF(d, idPedido, k) {
     doc.setDrawColor(...LINEA); doc.rect(M, y, anchos[0], h); doc.rect(M + anchos[0], y, ANCHO - anchos[0], h);
     fuente('bold', FS_VAL); doc.text('Alto brillo', M + 2.5, y + 3.7 * k);
     const brillo = p.altoBrillo === 'Sí';
-    fuente(brillo ? 'bold' : 'normal', FS_VAL, brillo ? NEGRO : [150, 150, 150]);
+    fuente(brillo ? 'bold' : 'normal', FS_VAL, brillo ? NEGRO : TENUE);
     doc.text(brillo ? 'SÍ · ' + altoLados(p) : '-', M + anchos[0] + (ANCHO - anchos[0]) / 2, y + 3.7 * k, { align: 'center' });
     y += h + 1.2 * k;
   };
@@ -3916,8 +3922,8 @@ function dibujarFichaPDF(d, idPedido, k) {
     const l = partir(texto, ANCHO - 6, 'normal', FS_VAL);
     const alto = l.length * alturaLinea(FS_VAL) + 6.2 * k;
     ensure(alto);
-    doc.setFillColor(255, 246, 245); doc.setDrawColor(...ROJO);
-    doc.setLineDashPattern([1.2, 0.8], 0); doc.roundedRect(M, y, ANCHO, alto, 1, 1, 'FD'); doc.setLineDashPattern([], 0);
+    doc.setFillColor(...(BN ? [248, 248, 248] : [255, 246, 245])); doc.setDrawColor(...ROJO); doc.setLineWidth(BN ? 0.5 : 0.2);
+    doc.setLineDashPattern([1.2, 0.8], 0); doc.roundedRect(M, y, ANCHO, alto, 1, 1, 'FD'); doc.setLineDashPattern([], 0); doc.setLineWidth(0.2);
     fuente('bold', 6.5 * k, ROJO); doc.text(etiqueta.toUpperCase(), M + 2.5, y + 3.3 * k);
     fuente('normal', FS_VAL); doc.text(l, M + 2.5, y + 3.3 * k + alturaLinea(FS_VAL) + 0.6);
     y += alto + 1.2 * k;
@@ -4258,8 +4264,8 @@ function nuevoPedido() {
   <button class="btn-nuevo" id="btn-descargar-ficha" style="background:var(--red);margin-bottom:10px;display:none" onclick="descargarFicha()">Descargar ficha técnica (PDF)</button>
   <button class="btn-nuevo" onclick="nuevoPedido()">Crear nuevo pedido</button>
 </div>
-<link rel="stylesheet" href="cambio-responsable.css?v=20261211130751">
-<script src="cambio-responsable.js?v=20261211130751"></script>
-<script src="cliente-final.js?v=20261211130751"></script>
+<link rel="stylesheet" href="cambio-responsable.css?v=20261214055759">
+<script src="cambio-responsable.js?v=20261214055759"></script>
+<script src="cliente-final.js?v=20261214055759"></script>
 </body>
 </html>
