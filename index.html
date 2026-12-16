@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icono/icon-192.png">
 <link rel="apple-touch-icon" href="icono/apple-touch-icon.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<meta name="app-version" content="2026-12-14-1232-muestras">
+<meta name="app-version" content="2026-12-16-0942-muestras">
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 // Actualización automática: al abrir, compara su versión con la publicada. Si hay una nueva, se recarga sola.
@@ -1359,7 +1359,7 @@ body.tema #sec-cliente .cliente-resultados, body.tema #sec-cliente .cliente-sele
 body.tema .section:not(#sec-cliente):not(#banner-modo) { background:#eeede9; border:1px solid #e0ded9; box-shadow:none; }
 body.tema .section:not(#sec-cliente) .section-header { border-bottom-color:#d9d7d1; }
 </style>
-<link rel="stylesheet" href="cliente-final.css?v=20261214123225">
+<link rel="stylesheet" href="cliente-final.css?v=20261216094233">
 </head>
 <body class="tema t2">
 
@@ -3355,7 +3355,10 @@ function apPintar() {
     const c = document.createElement('div');
     c.className = 'ap-card';
     const top = document.createElement('div'); top.className = 'ap-card-top';
-    const n = document.createElement('div'); n.className = 'ap-cliente'; n.textContent = p.cliente || '—';
+    const n = document.createElement('button'); n.type = 'button'; n.className = 'ap-cliente'; n.textContent = p.cliente || '—';
+    n.title = 'Ver resumen del pedido';
+    n.style.cssText = 'background:none;border:0;padding:0;font-family:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:3px';
+    n.onclick = () => verPedido(p.id, n);
     const f = document.createElement('div'); f.className = 'ap-fecha'; f.textContent = apFecha(p.fecha);
     top.append(n, f);
     const pr = document.createElement('div'); pr.className = 'ap-prod'; pr.style.whiteSpace = 'pre-line';
@@ -3426,6 +3429,55 @@ async function descargarFichaMiPedido(id, btn) {
     alert('No se pudo generar la ficha: ' + e.message);
   }
   btn.disabled = false; btn.textContent = txt;
+}
+
+// ── VER UN PEDIDO (SOLO LECTURA): no carga el formulario ni cambia nada ──
+async function verPedido(id, btn) {
+  btn.disabled = true;
+  try {
+    const r = await (await fetch(APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ accion: 'detallePedido', codigo: codigoActual || leerCodigo(), id: id }) })).json();
+    if (!r.ok) throw new Error(r.error || 'No se encontró el pedido.');
+    abrirVentanaPedido(r.pedido);
+  } catch (e) {
+    alert('No se pudo abrir el pedido: ' + e.message);
+  }
+  btn.disabled = false;
+}
+
+function abrirVentanaPedido(ped) {
+  const d = ped.datos || {};
+  const dlg = document.createElement('dialog');
+  dlg.style.cssText = 'margin:auto;width:min(640px,94vw);max-height:88vh;overflow:auto;border:0;border-radius:24px;padding:24px;box-shadow:0 8px 30px rgba(0,0,0,.25)';
+  const el = (tag, texto, estilo) => { const x = document.createElement(tag); if (texto) x.textContent = texto; if (estilo) x.style.cssText = estilo; return x; };
+  const linea = (etiqueta, valor) => {
+    if (!valor) return;
+    const l = el('div', '', 'display:grid;grid-template-columns:110px 1fr;gap:8px;font-size:13px;line-height:1.7');
+    l.append(el('span', etiqueta, 'color:#777'), el('span', valor, 'white-space:pre-line;overflow-wrap:anywhere'));
+    dlg.appendChild(l);
+  };
+  dlg.appendChild(el('div', d.cliente || '—', 'font-weight:700;font-size:18px'));
+  dlg.appendChild(el('div', ped.id + ' · solo consulta', 'color:#777;font-size:12px;margin-bottom:12px'));
+  linea('Fecha', ped.fecha ? apFecha(String(ped.fecha).slice(0, 10)) : '');
+  linea('Tipo', [d.muestra, d.tipoTrabajo].filter(Boolean).join(' · '));
+  linea('Versión', Number(ped.version) > 1 ? String(ped.version) : '');
+  linea('Lo lleva', (d.destinos || []).map(x => x.charAt(0).toUpperCase() + x.slice(1)).join(', '));
+  linea('Fecha entrega', d.fechaEntrega ? apFecha(d.fechaEntrega) : '');
+  const s = resumenPedido(d); s.style.marginTop = '10px'; dlg.appendChild(s);
+  linea('Referencia', d.referenciaAnterior);
+  linea('Qué cambiar', d.queCambiar);
+  linea('Descripción', d.descripcionDiseno);
+  linea('No quiere', d.noQuiere);
+  linea('Cambios', d.repeticionCambios || d.motivoEdicion);
+  linea('Notas', d.notas);
+  linea('Archivos', (d.nombresArchivos || []).join(', '));
+  const cerrar = el('button', 'Cerrar', 'display:block;margin:18px auto 0');
+  cerrar.type = 'button'; cerrar.className = 'ap-btn';
+  cerrar.onclick = () => dlg.close();
+  dlg.appendChild(cerrar);
+  dlg.addEventListener('close', () => dlg.remove());
+  dlg.addEventListener('click', e => { if (e.target === dlg) { const c = dlg.getBoundingClientRect(); if (e.clientX < c.left || e.clientX > c.right || e.clientY < c.top || e.clientY > c.bottom) dlg.close(); } });
+  document.body.appendChild(dlg);
+  dlg.showModal();
 }
 
 function rellenarProducto(card, p) {
@@ -4286,8 +4338,8 @@ function nuevoPedido() {
   <button class="btn-nuevo" id="btn-descargar-ficha" style="background:var(--red);margin-bottom:10px;display:none" onclick="descargarFicha()">Descargar ficha técnica (PDF)</button>
   <button class="btn-nuevo" onclick="nuevoPedido()">Crear nuevo pedido</button>
 </div>
-<link rel="stylesheet" href="cambio-responsable.css?v=20261214123225">
-<script src="cambio-responsable.js?v=20261214123225"></script>
-<script src="cliente-final.js?v=20261214123225"></script>
+<link rel="stylesheet" href="cambio-responsable.css?v=20261216094233">
+<script src="cambio-responsable.js?v=20261216094233"></script>
+<script src="cliente-final.js?v=20261216094233"></script>
 </body>
 </html>
