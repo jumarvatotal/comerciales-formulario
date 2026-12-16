@@ -111,7 +111,7 @@
     const fila = txt => { const f = el('div', 'mu-fila'); f.append(el('span', 'mu-ok', '✓')); f.append(el('div', null, txt)); return f; };
     r.append(el('h3', null, 'Esto es lo que se ha enviado'));
     r.append(fila('Pedido y ficha técnica en PDF → ' + dest));
-    if (ULTIMO && ULTIMO.muestraAuto) r.append(fila('Mañana a las 6:00 se avisará a tu compañera para que prepare la muestra de esta repetición.'));
+    if (ULTIMO && ULTIMO.muestraAuto) r.append(fila('Mañana a las 6:00 se avisará a tu compañera para que prepare la muestra de este pedido.'));
     ss.insertBefore(r, ss.querySelector('button'));
   }
   new MutationObserver(() => { if ($('success-screen').classList.contains('show')) pintarResumen(); })

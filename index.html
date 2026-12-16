@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icono/icon-192.png">
 <link rel="apple-touch-icon" href="icono/apple-touch-icon.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<meta name="app-version" content="2026-12-16-1145-muestras">
+<meta name="app-version" content="2026-12-16-1215-muestras">
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 // Actualización automática: al abrir, compara su versión con la publicada. Si hay una nueva, se recarga sola.
@@ -1360,7 +1360,7 @@ body.tema #sec-cliente .cliente-resultados, body.tema #sec-cliente .cliente-sele
 body.tema .section:not(#sec-cliente):not(#banner-modo) { background:#eeede9; border:1px solid #e0ded9; box-shadow:none; }
 body.tema .section:not(#sec-cliente) .section-header { border-bottom-color:#d9d7d1; }
 </style>
-<link rel="stylesheet" href="cliente-final.css?v=20261216114526">
+<link rel="stylesheet" href="cliente-final.css?v=20261216121537">
 </head>
 <body class="tema t2">
 
@@ -1629,6 +1629,11 @@ body.tema .section:not(#sec-cliente) .section-header { border-bottom-color:#d9d7
         </div>
         <p class="field-hint">Puedes marcar varias.</p>
       </div>
+      <div class="field" id="campo-caja-origen" style="display:none">
+        <label>¿De qué caja se parte? <span class="req">*</span></label>
+        <select id="caja-origen" onchange="this.classList.remove('error')"></select>
+        <p class="field-hint">La caja del cliente cuyo diseño se va a adaptar (por ejemplo, París para hacerlo en Venecia).</p>
+      </div>
       <div class="field">
         <label>Describe el cambio <span class="req">*</span></label>
         <textarea id="cambios-texto" placeholder="Ej: adaptar a la nueva medida, cambiar el teléfono, fondo en azul..."></textarea>
@@ -1750,12 +1755,36 @@ function marcarCambio(el) {
   el.classList.toggle('active');
   el.parentElement.classList.remove('error');
 }
+// «Adaptar diseño»: se pregunta de qué caja se parte (modelos del mismo formato que los productos)
+const pideCajaOrigen = () => Array.from(document.querySelectorAll('#cambios-tipo .chip.active')).some(c => c.textContent.trim() === 'Adaptar diseño')
+  && document.getElementById('bloque-existente').style.display !== 'none' && document.getElementById('seccion-5-briefing').style.display !== 'none';
+const cajaOrigen = () => pideCajaOrigen() ? document.getElementById('caja-origen').value : '';
+const textoCajaOrigen = () => cajaOrigen() ? ' · Caja de partida: ' + cajaOrigen() : '';
+function actualizarCajaOrigen() {
+  const campo = document.getElementById('campo-caja-origen'), sel = document.getElementById('caja-origen');
+  if (!campo) return;
+  campo.style.display = pideCajaOrigen() ? '' : 'none';
+  const lista = [];
+  document.querySelectorAll('.producto-card').forEach(card => (modelos[formatoDe(card)] || []).forEach(m => { if (!lista.includes(m)) lista.push(m); }));
+  const opciones = lista.concat('No lo sé');
+  if (sel.dataset.lista === opciones.join('|')) return;
+  const antes = sel.value;
+  sel.innerHTML = '';
+  sel.add(new Option('Elige la caja…', ''));
+  opciones.forEach(m => sel.add(new Option(m, m)));
+  sel.value = opciones.includes(antes) ? antes : '';
+  sel.dataset.lista = opciones.join('|');
+}
+document.addEventListener('click', () => setTimeout(actualizarCajaOrigen, 0));
 function textoCambios() {
   const tipos = Array.from(document.querySelectorAll('#cambios-tipo .chip.active')).map(c => c.textContent.trim());
   return [tipos.join(', '), document.getElementById('cambios-texto').value.trim()].filter(Boolean).join(': ');
 }
 function cargarCambios(texto) {
   if (!texto || texto === 'Sin cambios') return;
+  const origen = (texto.match(/ · Caja de partida: (.*)$/) || [])[1] || '';
+  texto = texto.replace(/ · Caja de partida: .*$/, '');
+  if (origen) setTimeout(() => { actualizarCajaOrigen(); document.getElementById('caja-origen').value = origen; }, 0);
   const corte = texto.indexOf(': ');
   const tipos = (corte < 0 ? texto : texto.slice(0, corte)).split(', ');
   const reconocidos = tipos.every(t => CAMBIOS_DISENO.includes(t));
@@ -2772,6 +2801,8 @@ function validarFormulario() {
   const seccion5Visible = document.getElementById('seccion-5-briefing').style.display !== 'none';
 
   const enRepeticion = document.getElementById('seccion-5-briefing').classList.contains('rep');
+  actualizarCajaOrigen();
+  if (pideCajaOrigen() && !cajaOrigen()) { document.getElementById('caja-origen').classList.add('error'); ok = false; }
   if (enRepeticion) {
     // Opcional, pero si se marca qué cambia hay que describirlo (y al revés)
     const marcado = !!document.querySelector('#cambios-tipo .chip.active'), texto = document.getElementById('cambios-texto');
@@ -3686,7 +3717,7 @@ function cambiosRepeticion() {
       .map(([nombre, v]) => `${nombre}: ${v(antes) || '—'} → ${v(p) || '—'}`);
     if (lista.length) partes.push(`Producto ${i + 1} (${[FORMATO_LABEL[p.formato] || p.formato, p.modelo].filter(Boolean).join(' ')}): ${lista.join('; ')}`);
   });
-  if (textoCambios()) partes.push('Diseño: ' + textoCambios());
+  if (textoCambios()) partes.push('Diseño: ' + textoCambios() + textoCajaOrigen());
   const notas = document.getElementById('notas-existente').value.trim();
   if (notas) partes.push('Notas: ' + notas);
   if (files.length) partes.push('Archivos nuevos: ' + files.map(f => f.name).join(', '));
@@ -4111,7 +4142,9 @@ function recogerDatos() {
     // Sección 5 — Briefing de diseño
     tipoTrabajo:        document.querySelector('.tipo-btn.active .tipo-label')?.textContent || '',
     referenciaAnterior: document.querySelector('#bloque-existente input[type=text]')?.value || '',
-    queCambiar:         document.querySelector('.tipo-btn.active .tipo-label')?.textContent === 'Diseño existente' ? textoCambios() : '',
+    queCambiar:         document.querySelector('.tipo-btn.active .tipo-label')?.textContent === 'Diseño existente' ? textoCambios() + textoCajaOrigen() : '',
+    cajaOrigen:         cajaOrigen(),
+    muestraAuto:        !!cajaOrigen(),   // una adaptación también genera hoja para quien prepara las muestras
     descripcionDiseno:  document.querySelector('#bloque-nuevo textarea:first-of-type')?.value || '',
     noQuiere:           '',
     logotipo:           '',
@@ -4190,7 +4223,7 @@ async function submitForm() {
         const diseno = conCambios ? textoCambios() : '';
         datos.tipoTrabajo = diseno || (conCambios && datos.notas) ? 'Diseño existente' : '';
         datos.referenciaAnterior = datos.tipoTrabajo ? modoPedido.id : '';
-        datos.queCambiar = diseno;
+        datos.queCambiar = diseno ? diseno + textoCajaOrigen() : '';
         datos.descripcionDiseno = '';
       } else {
         datos.editaId = modoPedido.id;
@@ -4352,8 +4385,8 @@ function nuevoPedido() {
   <button class="btn-nuevo" id="btn-descargar-ficha" style="background:var(--red);margin-bottom:10px;display:none" onclick="descargarFicha()">Descargar ficha técnica (PDF)</button>
   <button class="btn-nuevo" onclick="nuevoPedido()">Crear nuevo pedido</button>
 </div>
-<link rel="stylesheet" href="cambio-responsable.css?v=20261216114526">
-<script src="cambio-responsable.js?v=20261216114526"></script>
-<script src="cliente-final.js?v=20261216114526"></script>
+<link rel="stylesheet" href="cambio-responsable.css?v=20261216121537">
+<script src="cambio-responsable.js?v=20261216121537"></script>
+<script src="cliente-final.js?v=20261216121537"></script>
 </body>
 </html>
