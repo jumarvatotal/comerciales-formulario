@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icono/icon-192.png">
 <link rel="apple-touch-icon" href="icono/apple-touch-icon.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<meta name="app-version" content="2026-12-16-0942-muestras">
+<meta name="app-version" content="2026-12-16-1145-muestras">
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 // Actualización automática: al abrir, compara su versión con la publicada. Si hay una nueva, se recarga sola.
@@ -424,6 +424,7 @@
   .tinta-ref:focus { outline: none; border-color: var(--red); box-shadow: 0 0 0 3px rgba(232,32,26,.1); }
   .tinta-ref.pantone-active { border-color: var(--red); }
   .tinta-ref::placeholder { color: var(--gray-light); }
+  body .tinta-ref.error, body.tema .tinta-ref.error { border-color: #b51a1a; }
   .otro-wrap { margin-top: 10px; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
   .btn-otro-acabado { background: none; border: 1px dashed #9a9892; border-radius: 99px; padding: 6px 14px; font: 600 12px 'Montserrat', sans-serif; color: #55534e; cursor: pointer; }
   .btn-otro-acabado:hover { border-color: var(--red); color: var(--red); }
@@ -1359,7 +1360,7 @@ body.tema #sec-cliente .cliente-resultados, body.tema #sec-cliente .cliente-sele
 body.tema .section:not(#sec-cliente):not(#banner-modo) { background:#eeede9; border:1px solid #e0ded9; box-shadow:none; }
 body.tema .section:not(#sec-cliente) .section-header { border-bottom-color:#d9d7d1; }
 </style>
-<link rel="stylesheet" href="cliente-final.css?v=20261216094233">
+<link rel="stylesheet" href="cliente-final.css?v=20261216114526">
 </head>
 <body class="tema t2">
 
@@ -1949,7 +1950,7 @@ function crearTarjetaProducto() {
           <div class="tintas-col-cab">${lado === 'cara' ? 'Cara' : 'Dorso'}</div>
           <div class="tintas-num-sel">
             <select class="p-num-${lado}" aria-label="Número de tintas ${lado}" onchange="setTintas(${pid}, '${lado}')">
-              <option value="">${lado === 'cara' ? '¿Cuántas? *' : 'Sin tintas'}</option>${[1,2,3,4,5].map(n => `<option value="${n}">${n} ${n === 1 ? 'tinta' : 'tintas'}</option>`).join('')}
+              <option value="">${lado === 'cara' ? '¿Cuántas? *' : 'Sin tintas'}</option>${lado === 'cara' ? '<option value="0">Sin tintas</option>' : ''}${[1,2,3,4,5].map(n => `<option value="${n}">${n} ${n === 1 ? 'tinta' : 'tintas'}</option>`).join('')}
             </select>
           </div>
           <div class="p-tintas-filas-${lado}"></div>
@@ -2695,6 +2696,16 @@ function validarFormulario() {
     // Tintas (una base en fondo seco no las necesita)
     marcar('.p-num-cara', !!fondoDe(card) || !!card.querySelector('.p-num-cara').value);
     // (el dorso es opcional: sin número = sin tintas)
+    // Si se elige un número, cada tinta debe decir algo (tipo o color; «imitación kraft» vale). Si no hay color, «Sin tintas».
+    // En «repetición sin cambios» las tarjetas están ocultas: no se exige (pedidos antiguos con líneas en blanco).
+    if (!fondoDe(card) && !card.closest('.rep-resumen')) {
+      card.querySelectorAll('.tinta-linea').forEach(fila => {
+        const ref = fila.querySelector('.tinta-ref');
+        const falta = !fila.querySelector('.tinta-tipo').value && !ref.value.trim();
+        ref.classList.toggle('error', falta);
+        if (falta) { ref.placeholder = 'Escribe el color o elige «Sin tintas»'; ok = false; }
+      });
+    }
 
     // Medidas
     ['.p-largo', '.p-ancho', '.p-alto'].forEach(sel => {
@@ -3230,7 +3241,8 @@ function resumenPedido(d) {
   const tintas = (n, det) => {
     if (!n || n === '0') return 'sin tintas';
     if (!det) return /^\d+$/.test(n) ? n + (n === '1' ? ' tinta' : ' tintas') : n;
-    const refs = String(det).split(' | ').map(t => t.split(': ').slice(1).join(': ')).filter(t => t && t !== '—');
+    const refs = String(det).split(' | ').map(t => t.split(': ').slice(1).join(': ').replace(/^—( · )?/, '')).filter(Boolean);
+    if (!refs.length) return 'sin tintas';   // número elegido pero sin ningún color escrito
     return n + (n === '1' ? ' tinta' : ' tintas') + (refs.length ? ' (' + refs.join(', ') + ')' : '');
   };
   const lados = (a, r, tipo, tipoD) => (a !== 'Sí' && r !== 'Sí') ? '' : tipoD ? 'cara ' + (tipo || '').toLowerCase() + ' y dorso ' + tipoD.toLowerCase() : [a === 'Sí' ? 'cara' : '', r === 'Sí' ? 'dorso' : ''].filter(Boolean).join(' y ') + (tipo ? ' ' + tipo.toLowerCase() : '');
@@ -3510,6 +3522,7 @@ function rellenarProducto(card, p) {
   ['cara', 'dorso'].forEach(lado => {
     const n = lado === 'cara' ? p.tintasCara : p.tintasDorso;
     const det = (lado === 'cara' ? p.tintasCaraDet : p.tintasDorsoDet) || [];
+    if (lado === 'cara' && String(n) === '0') card.querySelector('.p-num-cara').value = '0';
     if (!/^[1-5]$/.test(String(n))) return;
     card.querySelector('.p-num-' + lado).value = n;
     setTintas(card.dataset.pid, lado);
@@ -3920,9 +3933,10 @@ function dibujarFichaPDF(d, idPedido, k, color) {
       if (p.fondoSeco && num === p.tintasCara) return { total: 'Fondo seco', filas: [['Color', p.fondoSeco]] };
       if (!num || num === '0') return { total: 'Sin tintas', filas: [] };
       const filas = (detalle ? String(detalle).split(' | ') : []).map((t, i) => {
-        const valor = t.split(': ').slice(1).join(': ');
+        const valor = t.split(': ').slice(1).join(': ').replace(/^—( · )?/, '');
         return ['Tinta ' + (i + 1), valor || '—'];
       });
+      if (filas.length && filas.every(f => f[1] === '—')) return { total: 'Sin tintas', filas: [] };
       return { total: /^\d+$/.test(num) ? num + (num === '1' ? ' tinta' : ' tintas') : num, filas };
     };
     const lados = [['CARA', lado(p.tintasCara, p.detalleTintasCara)], ['DORSO', lado(p.tintasDorso, p.detalleTintasDorso)]];
@@ -4338,8 +4352,8 @@ function nuevoPedido() {
   <button class="btn-nuevo" id="btn-descargar-ficha" style="background:var(--red);margin-bottom:10px;display:none" onclick="descargarFicha()">Descargar ficha técnica (PDF)</button>
   <button class="btn-nuevo" onclick="nuevoPedido()">Crear nuevo pedido</button>
 </div>
-<link rel="stylesheet" href="cambio-responsable.css?v=20261216094233">
-<script src="cambio-responsable.js?v=20261216094233"></script>
-<script src="cliente-final.js?v=20261216094233"></script>
+<link rel="stylesheet" href="cambio-responsable.css?v=20261216114526">
+<script src="cambio-responsable.js?v=20261216114526"></script>
+<script src="cliente-final.js?v=20261216114526"></script>
 </body>
 </html>
