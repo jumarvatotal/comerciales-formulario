@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icono/icon-192.png">
 <link rel="apple-touch-icon" href="icono/apple-touch-icon.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<meta name="app-version" content="2026-12-17-1019-muestras">
+<meta name="app-version" content="2026-12-17-1028-muestras">
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 // Actualización automática: al abrir, compara su versión con la publicada. Si hay una nueva, se recarga sola.
@@ -1360,7 +1360,7 @@ body.tema #sec-cliente .cliente-resultados, body.tema #sec-cliente .cliente-sele
 body.tema .section:not(#sec-cliente):not(#banner-modo) { background:#eeede9; border:1px solid #e0ded9; box-shadow:none; }
 body.tema .section:not(#sec-cliente) .section-header { border-bottom-color:#d9d7d1; }
 </style>
-<link rel="stylesheet" href="cliente-final.css?v=20261217101931">
+<link rel="stylesheet" href="cliente-final.css?v=20261217102800">
 </head>
 <body class="tema t2">
 
@@ -3425,6 +3425,10 @@ function apPintar() {
       b3.onclick = () => window.cambiarResponsableDesde(p, b3);
       ac.appendChild(b3);
     }
+    const bx = document.createElement('button'); bx.type = 'button'; bx.className = 'ap-btn sec'; bx.textContent = 'Cancelar pedido';
+    bx.style.cssText = 'color:#E8201A;border-color:#E8201A';
+    bx.onclick = () => cancelarMiPedido(p);
+    ac.appendChild(bx);
     if (anulado) { ac.textContent = ''; const av = document.createElement('div'); av.textContent = 'Pedido cancelado: no se presupuesta, no se fabrica ni se hace muestra.'; av.style.cssText = 'color:#E8201A;font-size:12px;font-weight:600'; ac.appendChild(av); }
     c.append(top, pr, meta, ac);
     if (p.llevaMuestra && !anulado) c.appendChild(apMuestra(p));
@@ -3437,6 +3441,41 @@ function apPintar() {
     mas.onclick = () => { apLimite += 50; apPintar(); };
     cont.appendChild(mas);
   }
+}
+
+// Cancelar un pedido propio: pide el motivo y confirmación. El correo va solo a Adrián y a quien recibió el pedido.
+function cancelarMiPedido(p) {
+  const dlg = document.createElement('dialog');
+  dlg.style.cssText = 'margin:auto;width:min(440px,94vw);border:0;border-radius:24px;padding:24px;box-shadow:0 8px 30px rgba(0,0,0,.25)';
+  const el = (tag, texto, estilo) => { const x = document.createElement(tag); if (texto) x.textContent = texto; if (estilo) x.style.cssText = estilo; return x; };
+  dlg.appendChild(el('div', '¿Cancelar el pedido?', 'font-weight:700;font-size:18px;color:#E8201A'));
+  dlg.appendChild(el('div', p.id + ' · ' + (p.cliente || ''), 'font-size:13px;margin:4px 0 10px'));
+  dlg.appendChild(el('div', 'Se avisará por correo a quien recibió este pedido. No se puede deshacer desde aquí.', 'font-size:13px;color:#555;margin-bottom:10px'));
+  const motivo = el('textarea', '', 'width:100%;min-height:70px;font-family:inherit;font-size:14px;padding:10px;border:1px solid #ccc;border-radius:12px');
+  motivo.placeholder = 'Motivo de la cancelación *';
+  const aviso = el('div', '', 'color:#E8201A;font-size:12px;min-height:18px;margin-top:6px');
+  const no = el('button', 'No, volver'); no.type = 'button'; no.className = 'ap-btn sec';
+  const si = el('button', 'Sí, cancelar pedido', 'background:#E8201A;border-color:#E8201A;color:#fff'); si.type = 'button'; si.className = 'ap-btn';
+  const fila = el('div', '', 'display:flex;gap:8px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap'); fila.append(no, si);
+  no.onclick = () => dlg.close();
+  si.onclick = async () => {
+    if (motivo.value.trim().length < 5) { aviso.textContent = 'Escribe el motivo (mínimo 5 letras).'; return; }
+    si.disabled = no.disabled = true; si.textContent = 'Cancelando...';
+    try {
+      const r = await (await fetch(APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ accion: 'cancelarPedido', codigo: codigoActual || leerCodigo(), id: p.id, motivo: motivo.value.trim() }) })).json();
+      if (!r.ok) throw new Error(r.error || 'No se pudo cancelar.');
+      p.estado = 'Cancelado';
+      dlg.close(); apPintar();
+      alert(r.avisado ? 'Pedido cancelado y aviso enviado.' : 'Pedido cancelado, pero el correo NO ha salido. Avisa por teléfono.');
+    } catch (e) {
+      aviso.textContent = 'No se pudo cancelar: ' + e.message;
+      si.disabled = no.disabled = false; si.textContent = 'Sí, cancelar pedido';
+    }
+  };
+  dlg.append(motivo, aviso, fila);
+  dlg.addEventListener('close', () => dlg.remove());
+  document.body.appendChild(dlg);
+  dlg.showModal();
 }
 
 // Casilla discreta «Muestra entregada» (solo en repeticiones y pedidos editados)
@@ -4389,8 +4428,8 @@ function nuevoPedido() {
   <button class="btn-nuevo" id="btn-descargar-ficha" style="background:var(--red);margin-bottom:10px;display:none" onclick="descargarFicha()">Descargar ficha técnica (PDF)</button>
   <button class="btn-nuevo" onclick="nuevoPedido()">Crear nuevo pedido</button>
 </div>
-<link rel="stylesheet" href="cambio-responsable.css?v=20261217101931">
-<script src="cambio-responsable.js?v=20261217101931"></script>
-<script src="cliente-final.js?v=20261217101931"></script>
+<link rel="stylesheet" href="cambio-responsable.css?v=20261217102800">
+<script src="cambio-responsable.js?v=20261217102800"></script>
+<script src="cliente-final.js?v=20261217102800"></script>
 </body>
 </html>
