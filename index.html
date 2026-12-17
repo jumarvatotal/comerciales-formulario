@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icono/icon-192.png">
 <link rel="apple-touch-icon" href="icono/apple-touch-icon.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<meta name="app-version" content="2026-12-17-1255-muestras">
+<meta name="app-version" content="2026-12-17-1337-muestras">
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 // Actualización automática: al abrir, compara su versión con la publicada. Si hay una nueva, se recarga sola.
@@ -1359,8 +1359,55 @@ body.tema #sec-cliente .cliente-resultados, body.tema #sec-cliente .cliente-sele
 /* Cada paso con fondo gris suave para dar contraste con los campos blancos */
 body.tema .section:not(#sec-cliente):not(#banner-modo) { background:#eeede9; border:1px solid #e0ded9; box-shadow:none; }
 body.tema .section:not(#sec-cliente) .section-header { border-bottom-color:#d9d7d1; }
+
+/* Aire entre el título del briefing y la primera pregunta */
+body.tema #seccion-5-briefing .section-header { margin-bottom:18px; }
+
+/* TABLETA: más aire entre las preguntas y las cajas del producto */
+@media (min-width:601px) and (max-width:1100px) {
+  body.tema .producto-card { padding:24px 22px; }
+  body.tema .producto-card .field { margin-bottom:26px; }
+  body.tema .producto-card label { margin-bottom:10px; }
+  body.tema .producto-card .tecnico-bloque { padding:20px 18px; margin-top:22px; margin-bottom:22px; }
+  body.tema .producto-card .tecnico-bloque > :first-child { margin-bottom:14px; }
+  body.tema .producto-card .tecnico-bloque .field { margin-bottom:18px; }
+  body.tema .producto-card .tecnico-bloque .field:last-child { margin-bottom:0; }
+}
+
+/* Botón de cliente nuevo: el texto queda dentro del borde */
+body.tema #sec-cliente .btn-cliente-nuevo { width:100%; height:auto; box-sizing:border-box; white-space:normal; text-align:center; padding:12px 14px; }
+
+/* TELÉFONO: una caja por pregunta, todo el ancho y centrado. No usa "display" en los campos para no mostrar lo que está oculto */
+@media (max-width:600px) {
+  body.tema { background:#eceae5; }
+  body.tema .container { padding-left:10px; padding-right:10px; }
+  body.tema .container h1, body.tema .container h1 + p { text-align:center; }
+  body.tema .section { margin-bottom:20px; }
+  body.tema .section .section-header { justify-content:center; padding-top:12px; padding-bottom:10px; margin-bottom:14px; }
+  body.tema .section .section-title { text-align:center; }
+  body.tema #sec-tipo, body.tema #sec-tipo .tipo-btn-sm { text-align:center; }
+  body.tema #sec-tipo .tipo-btn-sm { align-items:center; justify-content:center; }
+
+  body.tema .container #sec-productos.section:not(#sec-cliente):not(#banner-modo) { background:none; border:0; box-shadow:none; padding-left:0; padding-right:0; }
+  body.tema .container #productos-container .producto-card { background:none; border:0; box-shadow:none; padding-left:0; padding-right:0; margin-left:0; margin-right:0; text-align:center; }
+  body.tema #productos-container .producto-card > .field,
+  body.tema #productos-container .producto-card > .modelo-panel,
+  body.tema #productos-container .producto-card .tecnico-bloque { background:#fff; border:0; border-radius:18px; padding:14px 12px; margin:0 0 18px; box-shadow:0 1px 4px rgba(0,0,0,.08); }
+  body.tema #productos-container .producto-card .tecnico-bloque .field { background:none; box-shadow:none; padding:0; margin:0 0 12px; }
+  body.tema #productos-container .producto-card .tecnico-bloque .field:last-child { margin-bottom:0; }
+  body.tema #productos-container .producto-card label { margin-bottom:8px; }
+  body.tema #productos-container .producto-card .chip-group,
+  body.tema #productos-container .producto-card .sino-group,
+  body.tema #productos-container .producto-card .modelo-grid { justify-content:center; gap:8px; }
+  body.tema #productos-container .producto-card .modelo-grid { display:flex; flex-wrap:wrap; margin:0; }
+  body.tema #productos-container .producto-card input { text-align:center; min-height:46px; box-sizing:border-box; }
+  body.tema #productos-container .producto-card textarea { text-align:left; }
+  body.tema #productos-container .producto-card .row3 { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+  body.tema #productos-container .producto-card .row3 .field { margin-bottom:0; }
+  body.tema #productos-container .producto-card .row3 input { width:100%; padding:10px 4px; }
+}
 </style>
-<link rel="stylesheet" href="cliente-final.css?v=20261217125542">
+<link rel="stylesheet" href="cliente-final.css?v=20261217133759">
 </head>
 <body class="tema t2">
 
@@ -1466,9 +1513,9 @@ body.tema .section:not(#sec-cliente) .section-header { border-bottom-color:#d9d7
     </div>
 
     <div class="field">
-      <label>Cliente <span class="req">*</span></label>
+      
       <div class="cliente-search-wrap">
-        <input type="text" placeholder="Escribe el código de cliente (o el nombre)..." id="cliente-buscador" autocomplete="off" oninput="buscarCliente(this.value)">
+        <input type="text" aria-label="Cliente" placeholder="Escribe el código de cliente (o el nombre)..." id="cliente-buscador" autocomplete="off" oninput="buscarCliente(this.value)">
         <div class="cliente-resultados" id="cliente-resultados"></div>
       </div>
       <span class="field-error" id="err-cliente">⚠ Selecciona o añade un cliente</span>
@@ -1979,7 +2026,7 @@ function crearTarjetaProducto() {
           <div class="tintas-col-cab">${lado === 'cara' ? 'Cara' : 'Dorso'}</div>
           <div class="tintas-num-sel">
             <select class="p-num-${lado}" aria-label="Número de tintas ${lado}" onchange="setTintas(${pid}, '${lado}')">
-              <option value="">${lado === 'cara' ? '¿Cuántas? *' : 'Sin tintas'}</option>${lado === 'cara' ? '<option value="0">Sin tintas</option>' : ''}${[1,2,3,4,5].map(n => `<option value="${n}">${n} ${n === 1 ? 'tinta' : 'tintas'}</option>`).join('')}
+              <option value="" ${lado === 'cara' ? 'selected disabled hidden' : ''}>${lado === 'cara' ? '¿Cuántas? *' : 'Sin tintas'}</option>${lado === 'cara' ? '<option value="0">Sin tintas</option>' : ''}${[1,2,3,4,5].map(n => `<option value="${n}">${n} ${n === 1 ? 'tinta' : 'tintas'}</option>`).join('')}
             </select>
           </div>
           <div class="p-tintas-filas-${lado}"></div>
@@ -4458,8 +4505,8 @@ function nuevoPedido() {
   <button class="btn-nuevo" id="btn-descargar-ficha" style="background:var(--red);margin-bottom:10px;display:none" onclick="descargarFicha()">Descargar ficha técnica (PDF)</button>
   <button class="btn-nuevo" onclick="nuevoPedido()">Crear nuevo pedido</button>
 </div>
-<link rel="stylesheet" href="cambio-responsable.css?v=20261217125542">
-<script src="cambio-responsable.js?v=20261217125542"></script>
-<script src="cliente-final.js?v=20261217125542"></script>
+<link rel="stylesheet" href="cambio-responsable.css?v=20261217133759">
+<script src="cambio-responsable.js?v=20261217133759"></script>
+<script src="cliente-final.js?v=20261217133759"></script>
 </body>
 </html>
