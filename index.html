@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icono/icon-192.png">
 <link rel="apple-touch-icon" href="icono/apple-touch-icon.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<meta name="app-version" content="2026-12-17-1049-muestras">
+<meta name="app-version" content="2026-12-17-1205-muestras">
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 // Actualización automática: al abrir, compara su versión con la publicada. Si hay una nueva, se recarga sola.
@@ -1360,7 +1360,7 @@ body.tema #sec-cliente .cliente-resultados, body.tema #sec-cliente .cliente-sele
 body.tema .section:not(#sec-cliente):not(#banner-modo) { background:#eeede9; border:1px solid #e0ded9; box-shadow:none; }
 body.tema .section:not(#sec-cliente) .section-header { border-bottom-color:#d9d7d1; }
 </style>
-<link rel="stylesheet" href="cliente-final.css?v=20261217104931">
+<link rel="stylesheet" href="cliente-final.css?v=20261217120511">
 </head>
 <body class="tema t2">
 
@@ -3335,6 +3335,7 @@ async function cargarMisPedidos(forzar) {
     misPedidosHora = Date.now();
     apRellenarProductos();
     apPintar();
+    adelantarDetalles();
   } catch (e) {
     estado.textContent = 'No se pudo conectar. Comprueba tu conexión.';
   }
@@ -3503,16 +3504,33 @@ function apMuestra(p) {
 
 // Pedidos ya consultados: repetir, ver o descargar el mismo pedido otra vez no vuelve a esperar al servidor.
 // Se guardan 10 minutos y se vuelven a pedir si el pedido ha cambiado de versión. Cada llamada recibe su copia.
-const detalleGuardado = new Map();
+const detalleGuardado = new Map(), detalleEnCamino = new Map();
 async function pedirDetalle(id) {
   const codigo = codigoActual || leerCodigo(), clave = codigo + '|' + id;
   const g = detalleGuardado.get(clave), enLista = misPedidosDB.find(x => x.id === id);
   if (g && Date.now() - g.hora < 600000 && (!enLista || Number(enLista.version || 1) === Number(g.version || 1))) return JSON.parse(g.json);
-  const r = await (await fetch(APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ accion: 'detallePedido', codigo: codigo, id: id }) })).json();
-  if (r.ok) detalleGuardado.set(clave, { hora: Date.now(), version: r.pedido.version, json: JSON.stringify(r) });
-  return r;
+  let envio = detalleEnCamino.get(clave);   // si ya se está pidiendo, se espera a esa misma respuesta
+  if (!envio) {
+    envio = (async () => {
+      const r = await (await fetch(APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ accion: 'detallePedido', codigo: codigo, id: id }) })).json();
+      if (r.ok) detalleGuardado.set(clave, { hora: Date.now(), version: r.pedido.version, json: JSON.stringify(r) });
+      return JSON.stringify(r);
+    })().finally(() => detalleEnCamino.delete(clave));
+    detalleEnCamino.set(clave, envio);
+  }
+  return JSON.parse(await envio);
 }
 
+// Al abrir «Mis pedidos» se van pidiendo de fondo los 5 más recientes, uno a uno, para que su PDF salga al momento.
+// Son solo textos (pocos KB). No se hace si el equipo tiene activado el ahorro de datos.
+async function adelantarDetalles() {
+  if (navigator.connection && navigator.connection.saveData) return;
+  const recientes = misPedidosDB.filter(p => !/^\s*cancelad/i.test(p.estado || ''))
+    .sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id.localeCompare(a.id)).slice(0, 5);
+  for (const p of recientes) {
+    try { await pedirDetalle(p.id); } catch (e) { return; }   // sin conexión: se pedirá al pulsar
+  }
+}
 async function descargarFichaMiPedido(id, btn) {
   const txt = btn.textContent;
   btn.disabled = true; btn.textContent = 'Preparando...';
@@ -4440,8 +4458,8 @@ function nuevoPedido() {
   <button class="btn-nuevo" id="btn-descargar-ficha" style="background:var(--red);margin-bottom:10px;display:none" onclick="descargarFicha()">Descargar ficha técnica (PDF)</button>
   <button class="btn-nuevo" onclick="nuevoPedido()">Crear nuevo pedido</button>
 </div>
-<link rel="stylesheet" href="cambio-responsable.css?v=20261217104931">
-<script src="cambio-responsable.js?v=20261217104931"></script>
-<script src="cliente-final.js?v=20261217104931"></script>
+<link rel="stylesheet" href="cambio-responsable.css?v=20261217120511">
+<script src="cambio-responsable.js?v=20261217120511"></script>
+<script src="cliente-final.js?v=20261217120511"></script>
 </body>
 </html>
