@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icono/icon-192.png">
 <link rel="apple-touch-icon" href="icono/apple-touch-icon.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<meta name="app-version" content="2026-12-17-1028-muestras">
+<meta name="app-version" content="2026-12-17-1049-muestras">
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 // Actualización automática: al abrir, compara su versión con la publicada. Si hay una nueva, se recarga sola.
@@ -1360,7 +1360,7 @@ body.tema #sec-cliente .cliente-resultados, body.tema #sec-cliente .cliente-sele
 body.tema .section:not(#sec-cliente):not(#banner-modo) { background:#eeede9; border:1px solid #e0ded9; box-shadow:none; }
 body.tema .section:not(#sec-cliente) .section-header { border-bottom-color:#d9d7d1; }
 </style>
-<link rel="stylesheet" href="cliente-final.css?v=20261217102800">
+<link rel="stylesheet" href="cliente-final.css?v=20261217104931">
 </head>
 <body class="tema t2">
 
@@ -3422,7 +3422,7 @@ function apPintar() {
     });
     if (typeof window.cambiarResponsableDesde === 'function') {   // cambiar quién lo lleva (Abel/Rafa) SIN editar el pedido
       const b3 = document.createElement('button'); b3.type = 'button'; b3.className = 'ap-btn sec'; b3.textContent = 'Cambiar de responsable';
-      b3.onclick = () => window.cambiarResponsableDesde(p, b3);
+      b3.onclick = () => { detalleGuardado.clear(); window.cambiarResponsableDesde(p, b3); };
       ac.appendChild(b3);
     }
     const bx = document.createElement('button'); bx.type = 'button'; bx.className = 'ap-btn sec'; bx.textContent = 'Cancelar pedido';
@@ -3501,11 +3501,23 @@ function apMuestra(p) {
   return l;
 }
 
+// Pedidos ya consultados: repetir, ver o descargar el mismo pedido otra vez no vuelve a esperar al servidor.
+// Se guardan 10 minutos y se vuelven a pedir si el pedido ha cambiado de versión. Cada llamada recibe su copia.
+const detalleGuardado = new Map();
+async function pedirDetalle(id) {
+  const codigo = codigoActual || leerCodigo(), clave = codigo + '|' + id;
+  const g = detalleGuardado.get(clave), enLista = misPedidosDB.find(x => x.id === id);
+  if (g && Date.now() - g.hora < 600000 && (!enLista || Number(enLista.version || 1) === Number(g.version || 1))) return JSON.parse(g.json);
+  const r = await (await fetch(APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ accion: 'detallePedido', codigo: codigo, id: id }) })).json();
+  if (r.ok) detalleGuardado.set(clave, { hora: Date.now(), version: r.pedido.version, json: JSON.stringify(r) });
+  return r;
+}
+
 async function descargarFichaMiPedido(id, btn) {
   const txt = btn.textContent;
   btn.disabled = true; btn.textContent = 'Preparando...';
   try {
-    const r = await (await fetch(APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ accion: 'detallePedido', codigo: codigoActual || leerCodigo(), id: id }) })).json();
+    const r = await pedirDetalle(id);
     if (!r.ok) throw new Error(r.error || 'No se encontró el pedido.');
     const d = r.pedido.datos || {};
     d.fechaPedido = r.pedido.fecha;   // la ficha lleva la fecha original del pedido
@@ -3520,7 +3532,7 @@ async function descargarFichaMiPedido(id, btn) {
 async function verPedido(id, btn) {
   btn.disabled = true;
   try {
-    const r = await (await fetch(APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ accion: 'detallePedido', codigo: codigoActual || leerCodigo(), id: id }) })).json();
+    const r = await pedirDetalle(id);
     if (!r.ok) throw new Error(r.error || 'No se encontró el pedido.');
     abrirVentanaPedido(r.pedido);
   } catch (e) {
@@ -3803,7 +3815,7 @@ async function abrirPedidoDesdeLista(id, modo, btn) {
   const txt = btn.textContent;
   btn.disabled = true; btn.textContent = 'Cargando...';
   try {
-    const r = await (await fetch(APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ accion: 'detallePedido', codigo: codigoActual || leerCodigo(), id: id }) })).json();
+    const r = await pedirDetalle(id);
     if (!r.ok) throw new Error(r.error || 'No se encontró el pedido.');
     const d = r.pedido.datos || {};
     nuevoPedido();                       // limpia el formulario
@@ -4428,8 +4440,8 @@ function nuevoPedido() {
   <button class="btn-nuevo" id="btn-descargar-ficha" style="background:var(--red);margin-bottom:10px;display:none" onclick="descargarFicha()">Descargar ficha técnica (PDF)</button>
   <button class="btn-nuevo" onclick="nuevoPedido()">Crear nuevo pedido</button>
 </div>
-<link rel="stylesheet" href="cambio-responsable.css?v=20261217102800">
-<script src="cambio-responsable.js?v=20261217102800"></script>
-<script src="cliente-final.js?v=20261217102800"></script>
+<link rel="stylesheet" href="cambio-responsable.css?v=20261217104931">
+<script src="cambio-responsable.js?v=20261217104931"></script>
+<script src="cliente-final.js?v=20261217104931"></script>
 </body>
 </html>
