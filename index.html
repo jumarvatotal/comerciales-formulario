@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icono/icon-192.png">
 <link rel="apple-touch-icon" href="icono/apple-touch-icon.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<meta name="app-version" content="2026-12-16-1215-muestras">
+<meta name="app-version" content="2026-12-17-1019-muestras">
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 // Actualización automática: al abrir, compara su versión con la publicada. Si hay una nueva, se recarga sola.
@@ -1360,7 +1360,7 @@ body.tema #sec-cliente .cliente-resultados, body.tema #sec-cliente .cliente-sele
 body.tema .section:not(#sec-cliente):not(#banner-modo) { background:#eeede9; border:1px solid #e0ded9; box-shadow:none; }
 body.tema .section:not(#sec-cliente) .section-header { border-bottom-color:#d9d7d1; }
 </style>
-<link rel="stylesheet" href="cliente-final.css?v=20261216121537">
+<link rel="stylesheet" href="cliente-final.css?v=20261217101931">
 </head>
 <body class="tema t2">
 
@@ -3408,6 +3408,8 @@ function apPintar() {
     pr.textContent = String(p.productos || '—').split(' | ').join('\n');   // un producto por línea, con sus medidas
     const meta = document.createElement('div'); meta.className = 'ap-meta';
     [p.id, p.cantidad, p.tipo].forEach(t => { if (t) { const s = document.createElement('span'); s.textContent = t; meta.appendChild(s); } });
+    const anulado = /^\s*cancelad/i.test(p.estado || '');   // pedido anulado: se ve, pero no se puede usar
+    if (anulado) { c.style.cssText = 'border:2px solid #E8201A;background:#fff5f5'; const b = document.createElement('span'); b.className = 'ap-badge'; b.textContent = 'CANCELADO'; meta.appendChild(b); pr.style.textDecoration = 'line-through'; }
     if (p.estado === 'Editado') { const b = document.createElement('span'); b.className = 'ap-badge'; b.textContent = 'Editado'; meta.appendChild(b); }
     const ac = document.createElement('div'); ac.className = 'ap-acciones';
     const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'ap-btn'; bt.textContent = 'Descargar ficha (PDF)';
@@ -3423,8 +3425,9 @@ function apPintar() {
       b3.onclick = () => window.cambiarResponsableDesde(p, b3);
       ac.appendChild(b3);
     }
+    if (anulado) { ac.textContent = ''; const av = document.createElement('div'); av.textContent = 'Pedido cancelado: no se presupuesta, no se fabrica ni se hace muestra.'; av.style.cssText = 'color:#E8201A;font-size:12px;font-weight:600'; ac.appendChild(av); }
     c.append(top, pr, meta, ac);
-    if (p.llevaMuestra) c.appendChild(apMuestra(p));
+    if (p.llevaMuestra && !anulado) c.appendChild(apMuestra(p));
     panelGrupo.appendChild(c);
   });
   if (lista.length > apLimite) {
@@ -3500,6 +3503,7 @@ function abrirVentanaPedido(ped) {
   };
   dlg.appendChild(el('div', d.cliente || '—', 'font-weight:700;font-size:18px'));
   dlg.appendChild(el('div', ped.id + ' · solo consulta', 'color:#777;font-size:12px;margin-bottom:12px'));
+  if (misPedidosDB.some(x => x.id === ped.id && /^\s*cancelad/i.test(x.estado || ''))) dlg.appendChild(el('div', 'CANCELADO', 'color:#E8201A;font-weight:700;font-size:16px;margin-bottom:8px'));
   linea('Fecha', ped.fecha ? apFecha(String(ped.fecha).slice(0, 10)) : '');
   linea('Tipo', [d.muestra, d.tipoTrabajo].filter(Boolean).join(' · '));
   linea('Versión', Number(ped.version) > 1 ? String(ped.version) : '');
@@ -4385,8 +4389,8 @@ function nuevoPedido() {
   <button class="btn-nuevo" id="btn-descargar-ficha" style="background:var(--red);margin-bottom:10px;display:none" onclick="descargarFicha()">Descargar ficha técnica (PDF)</button>
   <button class="btn-nuevo" onclick="nuevoPedido()">Crear nuevo pedido</button>
 </div>
-<link rel="stylesheet" href="cambio-responsable.css?v=20261216121537">
-<script src="cambio-responsable.js?v=20261216121537"></script>
-<script src="cliente-final.js?v=20261216121537"></script>
+<link rel="stylesheet" href="cambio-responsable.css?v=20261217101931">
+<script src="cambio-responsable.js?v=20261217101931"></script>
+<script src="cliente-final.js?v=20261217101931"></script>
 </body>
 </html>
