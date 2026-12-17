@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icono/icon-192.png">
 <link rel="apple-touch-icon" href="icono/apple-touch-icon.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<meta name="app-version" content="2026-12-17-1205-muestras">
+<meta name="app-version" content="2026-12-17-1255-muestras">
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 // Actualización automática: al abrir, compara su versión con la publicada. Si hay una nueva, se recarga sola.
@@ -1360,7 +1360,7 @@ body.tema #sec-cliente .cliente-resultados, body.tema #sec-cliente .cliente-sele
 body.tema .section:not(#sec-cliente):not(#banner-modo) { background:#eeede9; border:1px solid #e0ded9; box-shadow:none; }
 body.tema .section:not(#sec-cliente) .section-header { border-bottom-color:#d9d7d1; }
 </style>
-<link rel="stylesheet" href="cliente-final.css?v=20261217120511">
+<link rel="stylesheet" href="cliente-final.css?v=20261217125542">
 </head>
 <body class="tema t2">
 
@@ -2188,7 +2188,7 @@ function pintarResumenBase(base) {
   const color = fondoDe(base), r = base.querySelector('.p-base-resumen');
   r.querySelector('b').textContent = [FORMATO_LABEL[formatoDe(base)], modeloDe(base), pideTipoPieza(base) ? 'Base' : ''].filter(Boolean).join(' · ') +
     (color ? ' · Fondo seco ' + color.toLowerCase() : '');
-  r.querySelector('span').textContent = `La caja y el color de fondo se eligen en la tapa. Medidas con ${BASE_MENOS_MM} mm menos de largo y ancho. Indica aquí sus tintas (cara y dorso), acabados y engomado.`;
+  r.querySelector('span').textContent = `La caja y el color de fondo se eligen en la tapa. Largo y ancho: ${BASE_MENOS_MM} mm menos que la tapa. Escribe el ALTO de la base (no se copia). Indica aquí sus tintas (cara y dorso), acabados y engomado.`;
 }
 function baseDe(tapa) { return tapa.dataset.baseId ? document.getElementById('producto-' + tapa.dataset.baseId) : null; }
 function crearBaseVinculada(tapa) {
@@ -2216,7 +2216,7 @@ function sincronizarBase(tapa) {
   const base = baseDe(tapa);
   if (!base) return;
   const manual = k => base.dataset['m' + k] === '1';
-  ['largo','ancho','alto','cantidad'].forEach(k => {
+  ['largo','ancho','cantidad'].forEach(k => {   // el alto NO se copia: la base suele ser más alta que la tapa
     if (manual(k)) return;
     const v = tapa.querySelector('.p-' + k).value;
     const resta = (k === 'largo' || k === 'ancho');
@@ -4458,8 +4458,8 @@ function nuevoPedido() {
   <button class="btn-nuevo" id="btn-descargar-ficha" style="background:var(--red);margin-bottom:10px;display:none" onclick="descargarFicha()">Descargar ficha técnica (PDF)</button>
   <button class="btn-nuevo" onclick="nuevoPedido()">Crear nuevo pedido</button>
 </div>
-<link rel="stylesheet" href="cambio-responsable.css?v=20261217120511">
-<script src="cambio-responsable.js?v=20261217120511"></script>
-<script src="cliente-final.js?v=20261217120511"></script>
+<link rel="stylesheet" href="cambio-responsable.css?v=20261217125542">
+<script src="cambio-responsable.js?v=20261217125542"></script>
+<script src="cliente-final.js?v=20261217125542"></script>
 </body>
 </html>
