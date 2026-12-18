@@ -15,39 +15,55 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icono/icon-192.png">
 <link rel="apple-touch-icon" href="icono/apple-touch-icon.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<meta name="app-version" content="2026-12-17-1337-muestras">
+<meta name="app-version" content="2026-12-18-0606-muestras">
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
-// Actualización automática: al abrir, compara su versión con la publicada. Si hay una nueva, se recarga sola.
+// Actualización automática y SIN botón: al abrir, al volver y cada 5 minutos compara su versión con la publicada.
+// Si hay una nueva y no hay un pedido a medias, se recarga sola. Si lo hay, espera en silencio y se recarga en cuanto termina.
 (function () {
   var mia = (document.querySelector('meta[name="app-version"]') || {}).content;
   function version(txt) { var m = /<meta name="app-version" content="([^"]+)"/.exec(txt); return m ? m[1] : null; }
-  function aviso(nueva) {
-    if (document.getElementById('update-aviso')) return;
-    var d = document.createElement('div'); d.id = 'update-aviso';
-    d.innerHTML = '<span>Hay una versión nueva</span><button type="button">Actualizar</button>';
-    d.querySelector('button').onclick = function () { location.replace(location.pathname + '?v=' + nueva); };
-    document.body.appendChild(d);
+  var ultimo = Date.now();   // último toque del comercial
+  ['input', 'change', 'click', 'keydown', 'touchstart'].forEach(function (t) {
+    document.addEventListener(t, function (e) { if (!(e.target && e.target.id === 'acceso-input')) ultimo = Date.now(); }, true);
+  });
+  // ¿Hay algo que se perdería al recargar? (pedido empezado, envío en curso, pantalla de «enviado»…)
+  function hayTrabajo() {
+    try {
+      if (Date.now() - ultimo > 3 * 3600 * 1000) return false;   // abandonado hace más de 3 horas
+      var d = document, s = d.getElementById('success-screen');
+      if (s && s.classList.contains('show')) return true;
+      var c = d.getElementById('cliente'); if (c && c.value) return true;
+      if (d.querySelector('.producto-card .chip.active, .producto-card .sino-btn.active, .producto-card .modelo-btn.active')) return true;
+      var campos = d.querySelectorAll('.producto-card input, .producto-card textarea, #fecha-entrega, #entrega');
+      for (var i = 0; i < campos.length; i++) if (campos[i].type !== 'hidden' && campos[i].value) return true;
+      if (d.querySelector('button.loading')) return true;
+      var a = d.activeElement;
+      if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.id !== 'acceso-input' && a.id !== 'cliente-buscador' && a.value) return true;
+    } catch (e) { return true; }
+    return false;
   }
-  // «Trabajando»: el comercial ya ha escrito o elegido algo (no se recarga sola para no perderle el pedido)
-  var trabajando = false;
-  function marcar(e) { if (e && e.target && e.target.id === 'acceso-input') return; trabajando = true; }
-  document.addEventListener('input', marcar, true);
-  document.addEventListener('change', marcar, true);
+  var pendiente = null;
+  function intentar() {
+    if (!pendiente || hayTrabajo()) return;
+    var n = Number(sessionStorage.getItem('jumarva_upd_' + pendiente) || 0);
+    if (n >= 2) return;   // ya lo intentó dos veces en esta sesión: evita bucles
+    sessionStorage.setItem('jumarva_upd_' + pendiente, n + 1);
+    location.replace(location.pathname + '?v=' + pendiente);
+  }
   function comprobar() {
     if (document.hidden) return;
     fetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (txt) {
       var nueva = version(txt);
-      if (!nueva || nueva === mia) return;
-      var intentos = Number(sessionStorage.getItem('jumarva_upd_' + nueva) || 0);
-      if (!trabajando && intentos < 2) { sessionStorage.setItem('jumarva_upd_' + nueva, intentos + 1); location.replace(location.pathname + '?v=' + nueva); }
-      else aviso(nueva);   // está rellenando un pedido: solo avisa, no se lo estropea
+      pendiente = (nueva && nueva !== mia) ? nueva : null;
+      intentar();
     }).catch(function () {});
   }
   comprobar();   // al abrir
   document.addEventListener('visibilitychange', comprobar);   // al volver a la app
   window.addEventListener('online', comprobar);
   setInterval(comprobar, 5 * 60 * 1000);   // y cada 5 minutos si la deja abierta
+  setInterval(intentar, 15 * 1000);        // si había una pendiente por un pedido a medias, se aplica en cuanto queda libre
 })();
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -1407,7 +1423,7 @@ body.tema #sec-cliente .btn-cliente-nuevo { width:100%; height:auto; box-sizing:
   body.tema #productos-container .producto-card .row3 input { width:100%; padding:10px 4px; }
 }
 </style>
-<link rel="stylesheet" href="cliente-final.css?v=20261217133759">
+<link rel="stylesheet" href="cliente-final.css?v=20261218060605">
 </head>
 <body class="tema t2">
 
@@ -4505,8 +4521,8 @@ function nuevoPedido() {
   <button class="btn-nuevo" id="btn-descargar-ficha" style="background:var(--red);margin-bottom:10px;display:none" onclick="descargarFicha()">Descargar ficha técnica (PDF)</button>
   <button class="btn-nuevo" onclick="nuevoPedido()">Crear nuevo pedido</button>
 </div>
-<link rel="stylesheet" href="cambio-responsable.css?v=20261217133759">
-<script src="cambio-responsable.js?v=20261217133759"></script>
-<script src="cliente-final.js?v=20261217133759"></script>
+<link rel="stylesheet" href="cambio-responsable.css?v=20261218060605">
+<script src="cambio-responsable.js?v=20261218060605"></script>
+<script src="cliente-final.js?v=20261218060605"></script>
 </body>
 </html>
