@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icono/icon-192.png">
 <link rel="apple-touch-icon" href="icono/apple-touch-icon.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<meta name="app-version" content="2026-12-18-0611-muestras">
+<meta name="app-version" content="2026-12-22-1159-muestras">
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 // Actualización automática y SIN botón: al abrir, al volver y cada 5 minutos compara su versión con la publicada.
@@ -633,6 +633,8 @@
   .tintas-cols select, .tintas-cols input { width: 100%; min-width: 0; min-height: 40px; padding: 8px; border: 1px solid #dcdfe4; border-radius: 8px; background: #fff; font-family: 'Montserrat', sans-serif; font-size: 13px; color: #1a1a1a; }
   .tintas-cols select:focus, .tintas-cols input:focus { outline: none; border-color: var(--red); }
   .tintas-cols select.error { border-color: var(--red); background: var(--red-light); }
+.tintas-cols input.tinta-ref.error { border-color: var(--red); background: var(--red-light); }
+.tinta-aviso { font-size: 11px; font-weight: 600; color: #b51a1a; }
   .tintas-num-sel { padding: 8px; }
   .tintas-num-sel select { font-weight: 600; }
   .tinta-linea { display: grid; gap: 4px; padding: 8px; border-top: 1px solid #e6e5e1; }
@@ -1423,7 +1425,7 @@ body.tema #sec-cliente .btn-cliente-nuevo { width:100%; height:auto; box-sizing:
   body.tema #productos-container .producto-card .row3 input { width:100%; padding:10px 4px; }
 }
 </style>
-<link rel="stylesheet" href="cliente-final.css?v=20261218061119">
+<link rel="stylesheet" href="cliente-final.css?v=20261222115918">
 </head>
 <body class="tema t2">
 
@@ -2465,10 +2467,19 @@ function crearFilaTinta(n) {
   ref.type = 'text';
   ref.className = 'tinta-ref';
   ref.placeholder = 'Referencia';
-  tipo.onchange = () => { tipo.classList.toggle('vacio', !tipo.value); ref.placeholder = tipo.value === 'Pantone' ? 'Color Pantone' : 'Referencia'; };
-  fila.append(num, tipo, ref);
+  const aviso = document.createElement('div');
+  aviso.className = 'tinta-aviso';
+  aviso.textContent = 'Escribe el número de Pantone';
+  aviso.hidden = true;
+  const quitarAviso = () => { if (!faltaNumeroPantone(tipo.value, ref.value)) { aviso.hidden = true; ref.classList.remove('error'); } };
+  tipo.onchange = () => { tipo.classList.toggle('vacio', !tipo.value); ref.placeholder = tipo.value === 'Pantone' ? 'Número de Pantone *' : 'Referencia'; quitarAviso(); };
+  ref.addEventListener('input', quitarAviso);
+  fila.append(num, tipo, ref, aviso);
   return fila;
 }
+
+// Pantone (elegido o escrito) sin ningún número no sirve: hay que decir cuál
+const faltaNumeroPantone = (tipo, ref) => (tipo === 'Pantone' || /pantone/i.test(ref)) && !/\d/.test(ref);
 
 // «Otro acabado en el dorso»: solo hay dos acabados, así que el dorso lleva el que no se eligió en la cara
 const opuestoAcabado = t => t === ACABADOS[0] ? ACABADOS[1] : t === ACABADOS[1] ? ACABADOS[0] : '';
@@ -2794,8 +2805,11 @@ function validarFormulario() {
       card.querySelectorAll('.tinta-linea').forEach(fila => {
         const ref = fila.querySelector('.tinta-ref');
         const falta = !fila.querySelector('.tinta-tipo').value && !ref.value.trim();
-        ref.classList.toggle('error', falta);
-        if (falta) { ref.placeholder = 'Escribe el color o elige «Sin tintas»'; ok = false; }
+        const sinNumero = faltaNumeroPantone(fila.querySelector('.tinta-tipo').value, ref.value);
+        ref.classList.toggle('error', falta || sinNumero);
+        fila.querySelector('.tinta-aviso').hidden = !sinNumero;
+        if (falta) ref.placeholder = 'Escribe el color o elige «Sin tintas»';
+        if (falta || sinNumero) ok = false;
       });
     }
 
@@ -4521,8 +4535,8 @@ function nuevoPedido() {
   <button class="btn-nuevo" id="btn-descargar-ficha" style="background:var(--red);margin-bottom:10px;display:none" onclick="descargarFicha()">Descargar ficha técnica (PDF)</button>
   <button class="btn-nuevo" onclick="nuevoPedido()">Crear nuevo pedido</button>
 </div>
-<link rel="stylesheet" href="cambio-responsable.css?v=20261218061119">
-<script src="cambio-responsable.js?v=20261218061119"></script>
-<script src="cliente-final.js?v=20261218061119"></script>
+<link rel="stylesheet" href="cambio-responsable.css?v=20261222115918">
+<script src="cambio-responsable.js?v=20261222115918"></script>
+<script src="cliente-final.js?v=20261222115918"></script>
 </body>
 </html>
