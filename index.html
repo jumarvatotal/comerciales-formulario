@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icono/icon-192.png">
 <link rel="apple-touch-icon" href="icono/apple-touch-icon.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<meta name="app-version" content="2026-12-23-0952-muestras">
+<meta name="app-version" content="2026-12-23-1005-muestras">
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 // Actualización automática y SIN botón: al abrir, al volver y cada 5 minutos compara su versión con la publicada.
@@ -1435,7 +1435,7 @@ body.tema #sec-cliente .btn-cliente-nuevo { width:100%; height:auto; box-sizing:
   body.tema #productos-container .producto-card .row3 input { width:100%; padding:10px 4px; }
 }
 </style>
-<link rel="stylesheet" href="cliente-final.css?v=20261223095238">
+<link rel="stylesheet" href="cliente-final.css?v=20261223100529">
 </head>
 <body class="tema t2">
 
@@ -4071,6 +4071,15 @@ function cargarPedidoEnFormulario(d, modo) {
 }
 
 // ── RECOGER DATOS DE UN PRODUCTO (tarjeta) ──────────────
+// Si el comercial confirma que la medida es nueva, se avisa en las observaciones: así sale en el correo y en el PDF
+const MARCA_TROQUEL = 'TROQUEL NUEVO:';
+function observacionesProducto(card) {
+  const obs = (card.querySelector('.p-observaciones')?.value || '').split('\n').filter(l => !l.startsWith(MARCA_TROQUEL)).join('\n');
+  if (!card.dataset.medidaRara || !card.querySelector('.p-medidas-ok')?.checked) return obs;
+  const medida = ['.p-largo', '.p-ancho', '.p-alto'].map(s => card.querySelector(s).value).join(' × ');
+  const aviso = `${MARCA_TROQUEL} ${modeloDe(card)} ${medida} mm no tiene troquel, hay que hacer uno nuevo.`;
+  return obs ? aviso + '\n' + obs : aviso;
+}
 function recogerDatosProducto(card) {
   const leerTintas = lado => Array.from(card.querySelectorAll('.p-tintas-filas-' + lado + ' .tinta-linea')).map(fila => ({
     tipo: fila.querySelector('.tinta-tipo').value,
@@ -4133,7 +4142,7 @@ function recogerDatosProducto(card) {
     ventana:           ventana,
     ventanaTipo:       ventana === 'Sí' ? (card.querySelector('.p-ventana-tipo .chip.active')?.textContent.trim() || '') : '',
     empaquetado:       card.querySelector('.p-empaquetado-group .chip.active')?.textContent.trim() || '',
-    observaciones:     card.querySelector('.p-observaciones')?.value || '',
+    observaciones:     observacionesProducto(card),
   };
 }
 
@@ -4338,7 +4347,11 @@ function dibujarFichaPDF(d, idPedido, k, color) {
 
     subcategoria(5, 'Montaje y empaquetado');
     cajas([['Engomado', p.engomado], ['Ventana', p.ventana === 'Sí' && p.ventanaTipo ? `Sí · ${p.ventanaTipo}` : p.ventana], ['Empaquetado', p.empaquetado]]);
-    if (p.observaciones) destacado('Observaciones', p.observaciones);
+    const obs = String(p.observaciones || '').split('\n');
+    const troquel = obs.find(l => l.startsWith(MARCA_TROQUEL));
+    if (troquel) destacado('Troquel nuevo', troquel.slice(MARCA_TROQUEL.length).trim());
+    const resto = obs.filter(l => l !== troquel).join('\n');
+    if (resto) destacado('Observaciones', resto);
   });
 
   // Entrega, diseño y archivos (una vez para todo el pedido)
@@ -4645,8 +4658,8 @@ function nuevoPedido() {
   <button class="btn-nuevo" id="btn-descargar-ficha" style="background:var(--red);margin-bottom:10px;display:none" onclick="descargarFicha()">Descargar ficha técnica (PDF)</button>
   <button class="btn-nuevo" onclick="nuevoPedido()">Crear nuevo pedido</button>
 </div>
-<link rel="stylesheet" href="cambio-responsable.css?v=20261223095238">
-<script src="cambio-responsable.js?v=20261223095238"></script>
-<script src="cliente-final.js?v=20261223095238"></script>
+<link rel="stylesheet" href="cambio-responsable.css?v=20261223100529">
+<script src="cambio-responsable.js?v=20261223100529"></script>
+<script src="cliente-final.js?v=20261223100529"></script>
 </body>
 </html>
