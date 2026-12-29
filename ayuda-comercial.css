@@ -1,0 +1,16 @@
+.ac-caja { margin: 12px 0; padding: 14px; border: 2px solid var(--red); border-radius: 10px; background: #fff7f6; font-size: 14px; line-height: 1.45; }
+.ac-caja p { margin: 6px 0 0; }
+.ac-caja.ac-ok { border: 1px solid #cfcfca; background: #fff; }
+.ac-caja.ac-info { border-color: var(--red); background: #fff1f0; color: var(--red); font-weight: 600; }
+.ac-fila { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ac-si, .ac-no { font: inherit; font-weight: 700; font-size: 13px; padding: 11px 16px; border-radius: 8px; cursor: pointer; }
+.ac-si { background: var(--red); color: #fff; border: 2px solid var(--red); }
+.ac-no { background: #fff; color: #1a1a1a; border: 2px solid #cfcfca; }
+.ac-no.ac-marcado { border-color: #1a1a1a; background: #1a1a1a; color: #fff; }
+.ac-fondo { position: fixed; inset: 0; z-index: 9000; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.ac-hoja { background: #fff; border-radius: 14px; padding: 20px; width: 100%; max-width: 520px; max-height: 90vh; overflow: auto; }
+.ac-hoja h3 { margin: 0 0 12px; }
+.ac-dato { display: flex; gap: 12px; padding: 7px 0; border-bottom: 1px solid #eee; font-size: 13px; }
+.ac-dato span { flex: 0 0 110px; color: #8a8a8a; }
+.ac-dato b { flex: 1; white-space: pre-line; word-break: break-word; }
+.ac-rojo, .ac-rojo b { color: var(--red); }

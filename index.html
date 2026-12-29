@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icono/icon-192.png">
 <link rel="apple-touch-icon" href="icono/apple-touch-icon.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<meta name="app-version" content="2026-12-23-1230-muestras">
+<meta name="app-version" content="2026-12-29-0835-muestras">
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 // Actualización automática y SIN botón: al abrir, al volver y cada 5 minutos compara su versión con la publicada.
@@ -1435,7 +1435,8 @@ body.tema #sec-cliente .btn-cliente-nuevo { width:100%; height:auto; box-sizing:
   body.tema #productos-container .producto-card .row3 input { width:100%; padding:10px 4px; }
 }
 </style>
-<link rel="stylesheet" href="cliente-final.css?v=20261223123003">
+<link rel="stylesheet" href="cliente-final.css?v=20261229083525">
+<link rel="stylesheet" href="ayuda-comercial.css?v=20261229083525">
 </head>
 <body class="tema t2">
 
@@ -2379,8 +2380,8 @@ function actualizarAvisoMedidas(card) {
   aviso.style.display = raro ? 'block' : 'none';
   if (!raro) return;
   const [propia, ...otras] = cajasParecidas(fmt, mod, v, esTapa);
-  // La medida de la caja elegida solo se propone si de verdad se parece (como mucho un 15 % en cada lado)
-  const cercana = propia.medida.every((x, i) => Math.abs(x - v[i]) / x <= 0.15);
+  // Primero siempre la medida más cercana del modelo elegido; después, las de otros modelos
+  
   aviso.querySelector('p').textContent = `${mod} no tiene troquel de ${v.join(' × ')}.`;
   const cambios = aviso.querySelector('.p-medidas-cambios');
   cambios.textContent = '';
@@ -2401,7 +2402,7 @@ function actualizarAvisoMedidas(card) {
   };
   const delCliente = propiasDelCliente(fmt);
   if (delCliente) grupo(`Troqueles de ${delCliente.nombre}:`, delCliente.medidas.map(medida => ({ modelo: mod, medida })), c => c.medida.join(' × '));
-  grupo(`La medida más parecida de ${mod} sería:`, cercana ? [propia] : [], c => c.medida.join(' × '));
+  grupo(`La medida más parecida de ${mod} sería:`, [propia], c => c.medida.join(' × '));
   grupo('Puede que te refieras a estas cajas con estas medidas:', otras, c => `${c.modelo} ${c.medida.join(' × ')}`);
   aviso.querySelector('span').textContent = `Es otra medida de ${mod}: hay que hacer un troquel nuevo`;
 }
@@ -4664,8 +4665,9 @@ function nuevoPedido() {
   <button class="btn-nuevo" id="btn-descargar-ficha" style="background:var(--red);margin-bottom:10px;display:none" onclick="descargarFicha()">Descargar ficha técnica (PDF)</button>
   <button class="btn-nuevo" onclick="nuevoPedido()">Crear nuevo pedido</button>
 </div>
-<link rel="stylesheet" href="cambio-responsable.css?v=20261223123003">
-<script src="cambio-responsable.js?v=20261223123003"></script>
-<script src="cliente-final.js?v=20261223123003"></script>
+<link rel="stylesheet" href="cambio-responsable.css?v=20261229083525">
+<script src="cambio-responsable.js?v=20261229083525"></script>
+<script src="cliente-final.js?v=20261229083525"></script>
+<script src="ayuda-comercial.js?v=20261229083525"></script>
 </body>
 </html>
