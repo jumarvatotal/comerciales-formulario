@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icono/icon-192.png">
 <link rel="apple-touch-icon" href="icono/apple-touch-icon.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<meta name="app-version" content="2026-12-29-0835-muestras">
+<meta name="app-version" content="2026-12-29-1229-muestras">
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 // Actualización automática y SIN botón: al abrir, al volver y cada 5 minutos compara su versión con la publicada.
@@ -1435,8 +1435,8 @@ body.tema #sec-cliente .btn-cliente-nuevo { width:100%; height:auto; box-sizing:
   body.tema #productos-container .producto-card .row3 input { width:100%; padding:10px 4px; }
 }
 </style>
-<link rel="stylesheet" href="cliente-final.css?v=20261229083525">
-<link rel="stylesheet" href="ayuda-comercial.css?v=20261229083525">
+<link rel="stylesheet" href="cliente-final.css?v=20261229122959">
+<link rel="stylesheet" href="ayuda-comercial.css?v=20261229122959">
 </head>
 <body class="tema t2">
 
@@ -3118,6 +3118,9 @@ async function entrarConCodigo(codigo, rapido) {
       codigoActual = codigo;
       clientesDB = json.clientes || [];
       guardarCodigo(codigo);
+      // Si ya habia escrito algo mientras cargaban, se busca otra vez con la lista puesta
+      const escrito = document.getElementById('cliente-buscador');
+      if (escrito.value.trim() && escrito.style.display !== 'none' && !clienteNuevoActivo) buscarCliente(escrito.value);
       const barra = document.querySelector('.topbar');
       barra.textContent = 'Uso interno — Departamento Comercial · ' + (json.nombre || '') + ' · ';
       const salir = document.createElement('a');
@@ -3267,6 +3270,13 @@ function buscarCliente(query) {
   document.getElementById('cliente').value = '';
 
   if (!q) { resultados.classList.remove('show'); resultados.innerHTML = ''; return; }
+
+  // Lista aun sin llegar: no decir «Sin resultados», que lleva a crear como nuevo un cliente que ya existe
+  if (!clientesDB.length) {
+    resultados.innerHTML = '<div class="cliente-resultado-vacio">Cargando tus clientes… espera unos segundos. Si no aparecen, cierra y vuelve a abrir el formulario.</div>';
+    resultados.classList.add('show');
+    return;
+  }
 
   // Primero por código de cliente; después por nombre
   const cod = c => String(c.numeroCliente || '').trim().toLowerCase();
@@ -4665,9 +4675,9 @@ function nuevoPedido() {
   <button class="btn-nuevo" id="btn-descargar-ficha" style="background:var(--red);margin-bottom:10px;display:none" onclick="descargarFicha()">Descargar ficha técnica (PDF)</button>
   <button class="btn-nuevo" onclick="nuevoPedido()">Crear nuevo pedido</button>
 </div>
-<link rel="stylesheet" href="cambio-responsable.css?v=20261229083525">
-<script src="cambio-responsable.js?v=20261229083525"></script>
-<script src="cliente-final.js?v=20261229083525"></script>
-<script src="ayuda-comercial.js?v=20261229083525"></script>
+<link rel="stylesheet" href="cambio-responsable.css?v=20261229122959">
+<script src="cambio-responsable.js?v=20261229122959"></script>
+<script src="cliente-final.js?v=20261229122959"></script>
+<script src="ayuda-comercial.js?v=20261229122959"></script>
 </body>
 </html>
