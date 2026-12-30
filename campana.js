@@ -1,4 +1,4 @@
-/* «¿De qué campaña es?»: hay que elegir en cada caja (una campaña o «No es de campaña»), también al repetir un pedido. */
+/* «¿Es una caja de campaña?»: Sí o No en cada caja (también al repetir); si es que sí, hay que elegir cuál. */
 (function () {
   const el = (tag, cls, texto) => { const e = document.createElement(tag); if (cls) e.className = cls; if (texto !== undefined) e.textContent = texto; return e; };
   const tarjetas = () => Array.from(document.querySelectorAll('#productos-container .producto-card'));
@@ -7,29 +7,44 @@
   const NINGUNA = 'No';
   const CAMPANAS = ['Navidad', 'Reyes', 'San Valentín', 'Pascua', 'San Juan', 'Panellets'];
 
+  // Primero Sí / No; las campañas solo salen al decir que sí
   function grupoCampana(valor, alElegir) {
-    const g = el('div', 'sino-group cp-grupo');
-    g.style.flexWrap = 'wrap';
-    [...CAMPANAS, NINGUNA].forEach(v => {
-      const b = el('button', 'sino-btn' + (valor === v ? ' active' : ''), v === NINGUNA ? 'No es de campaña' : v);
+    const g = el('div', 'cp-grupo');
+    const sino = el('div', 'sino-group cp-sino'), lista = el('div', 'sino-group cp-lista');
+    lista.style.flexWrap = 'wrap';
+    lista.style.marginTop = '10px';
+    const boton = (grupo, v, texto, alPulsar) => {
+      const b = el('button', 'sino-btn', texto);
       b.type = 'button';
       b.dataset.valor = v;
-      b.onclick = () => { marcar(g, v); alElegir?.(v); };
-      g.append(b);
-    });
+      b.onclick = alPulsar;
+      grupo.append(b);
+    };
+    boton(sino, 'Sí', 'Sí', () => { if (!CAMPANAS.includes(respuesta(g))) { marcar(g, 'Sí'); alElegir?.(''); } });
+    boton(sino, NINGUNA, 'No', () => { marcar(g, NINGUNA); alElegir?.(NINGUNA); });
+    CAMPANAS.forEach(v => boton(lista, v, v, () => { marcar(g, v); alElegir?.(v); }));
+    g.append(sino, lista);
+    marcar(g, valor);
     return g;
   }
   function marcar(g, valor) {
-    g.querySelectorAll('.sino-btn').forEach(b => b.classList.toggle('active', b.dataset.valor === valor));
-    g.classList.remove('error');
+    const si = valor === 'Sí' || CAMPANAS.includes(valor);
+    g.querySelectorAll('.cp-sino .sino-btn').forEach(b => b.classList.toggle('active', b.dataset.valor === (si ? 'Sí' : valor)));
+    g.querySelectorAll('.cp-lista .sino-btn').forEach(b => b.classList.toggle('active', b.dataset.valor === valor));
+    g.querySelector('.cp-lista').style.display = si ? '' : 'none';
+    fallo(g, false);
   }
-  const respuesta = g => g?.querySelector('.sino-btn.active')?.dataset.valor || '';
-
+  const fallo = (g, hay) => [g, ...g.querySelectorAll('.sino-group')].forEach(x => x.classList.toggle('error', hay));
+  // '' mientras falte algo: sin contestar, o «Sí» sin elegir campaña
+  const respuesta = g => {
+    if (g?.querySelector('.cp-sino .sino-btn.active')?.dataset.valor === NINGUNA) return NINGUNA;
+    return g?.querySelector('.cp-lista .sino-btn.active')?.dataset.valor || '';
+  };
   // ───────── En cada caja ─────────
   function ponerPregunta(card) {
     if (card.querySelector('.p-campana')) return;
     const campo = el('div', 'field p-campana');
-    const titulo = el('label', null, '¿De qué campaña es la caja? ');
+    const titulo = el('label', null, '¿Es una caja de campaña? ');
     titulo.append(el('span', 'req', '*'));
     campo.append(titulo, grupoCampana(''));
     card.querySelector('.p-cantidad').closest('.field').before(campo);
@@ -66,7 +81,7 @@
     const caja = el('div', 'cp-repetir');
     modoPedido.datos.productos.forEach((p, i) => {
       const fila = el('div', 'field');
-      const titulo = el('label', null, `Caja ${i + 1} (${p.largo} × ${p.ancho} × ${p.alto}): ¿de qué campaña es? `);
+      const titulo = el('label', null, `Caja ${i + 1} (${p.largo} × ${p.ancho} × ${p.alto}): ¿es de campaña? `);
       titulo.append(el('span', 'req', '*'));
       fila.append(titulo, grupoCampana(p.campana || '', v => { p.campana = v; const card = tarjetas()[i]; if (card) marcar(grupoDe(card), v); }));
       caja.append(fila);
@@ -82,7 +97,7 @@
     if (sinCambios()) grupos = Array.from(document.querySelectorAll('#rep-resumen .cp-grupo'));
     else grupos = tarjetas().filter(c => !c.classList.contains('base-vinculada')).map(grupoDe).filter(Boolean);
     const faltan = grupos.filter(g => !respuesta(g));
-    faltan.forEach(g => g.classList.add('error'));
+    faltan.forEach(g => fallo(g, true));
     if (bien && faltan.length) faltan[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
     return bien && !faltan.length;
   };
