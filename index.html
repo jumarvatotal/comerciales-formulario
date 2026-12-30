@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icono/icon-192.png">
 <link rel="apple-touch-icon" href="icono/apple-touch-icon.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<meta name="app-version" content="2026-12-30-0758-muestras">
+<meta name="app-version" content="2026-12-30-0851-muestras">
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 // Actualización automática y SIN botón: al abrir, al volver y cada 5 minutos compara su versión con la publicada.
@@ -1435,9 +1435,9 @@ body.tema #sec-cliente .btn-cliente-nuevo { width:100%; height:auto; box-sizing:
   body.tema #productos-container .producto-card .row3 input { width:100%; padding:10px 4px; }
 }
 </style>
-<link rel="stylesheet" href="cliente-final.css?v=20261230075815">
-<link rel="stylesheet" href="ayuda-comercial.css?v=20261230075815">
-<link rel="stylesheet" href="repetir-productos.css?v=20261230075815">
+<link rel="stylesheet" href="cliente-final.css?v=20261230085117">
+<link rel="stylesheet" href="ayuda-comercial.css?v=20261230085117">
+<link rel="stylesheet" href="repetir-productos.css?v=20261230085117">
 </head>
 <body class="tema t2">
 
@@ -1568,7 +1568,7 @@ body.tema #sec-cliente .btn-cliente-nuevo { width:100%; height:auto; box-sizing:
   <label>Cliente final del pedido <span class="req">*</span></label>
   <select id="cf-final"></select>
   <input type="text" id="cf-otro" placeholder="Nombre del cliente final" style="display:none;margin-top:8px">
-  <p class="field-hint">Este cliente trabaja con revendedor: indica para quiÃ©n es el pedido. Si no estÃ¡ en la lista, elige Â«Otro cliente finalÂ».</p>
+  <p class="field-hint">Este cliente trabaja con revendedor: indica para quién es el pedido. Si no está en la lista, elige «Otro cliente final».</p>
 </div>
 <!-- Se rellenan solos al elegir el cliente (no se muestran) -->
     <input type="hidden" id="cliente">
@@ -4325,19 +4325,20 @@ function dibujarFichaPDF(d, idPedido, k, color) {
   };
 
   // Caja destacada (observaciones, cambios): borde rojo discontinuo
-  const destacado = (etiqueta, texto) => {
-    const l = partir(texto, ANCHO - 6, 'normal', FS_VAL);
-    const alto = l.length * alturaLinea(FS_VAL) + 6.2 * k;
+  const destacado = (etiqueta, texto, grande) => {
+    const tam = grande ? 12 * k : FS_VAL, peso = grande ? 'bold' : 'normal';
+    const l = partir(texto, ANCHO - 6, peso, tam);
+    const alto = l.length * alturaLinea(tam) + 6.2 * k;
     ensure(alto);
     doc.setFillColor(...(BN ? [248, 248, 248] : [255, 246, 245])); doc.setDrawColor(...ROJO); doc.setLineWidth(BN ? 0.5 : 0.2);
     doc.setLineDashPattern([1.2, 0.8], 0); doc.roundedRect(M, y, ANCHO, alto, 1, 1, 'FD'); doc.setLineDashPattern([], 0); doc.setLineWidth(0.2);
     fuente('bold', 6.5 * k, ROJO); doc.text(etiqueta.toUpperCase(), M + 2.5, y + 3.3 * k);
-    fuente('normal', FS_VAL); doc.text(l, M + 2.5, y + 3.3 * k + alturaLinea(FS_VAL) + 0.6);
+    fuente(peso, tam); doc.text(l, M + 2.5, y + 3.3 * k + alturaLinea(tam) + 0.6);
     y += alto + 1.2 * k;
   };
 
   // Datos generales
-  cajas([['Cliente', d.cliente + (d.clienteFinal ? ' Â· para ' + d.clienteFinal : ''), 2], ['Muestra', d.muestra], ['Fecha de entrega', d.fechaEntrega ? d.fechaEntrega.split('-').reverse().join('/') : '']]);
+  cajas([['Cliente', d.cliente + (d.clienteFinal ? ' · para ' + d.clienteFinal : ''), 2], ['Muestra', d.muestra], ['Fecha de entrega', d.fechaEntrega ? d.fechaEntrega.split('-').reverse().join('/') : '']]);
   cajas([['ID de pedido', idPedido, 2], ['Nº de cliente', d.numeroCliente || 'Nuevo / pendiente', 2]]);
   if (Number(d.version) > 1) destacado('Pedido editado', `Versión ${d.version}. Sustituye a la anterior. Cambios: ${d.motivoEdicion || '—'}`);
   if (d.repetidoDe) destacado('Repetición de ' + d.repetidoDe, d.repeticionCambios && d.repeticionCambios !== 'Sin cambios' ? 'Con cambios: ' + d.repeticionCambios : 'Sin cambios');
@@ -4351,9 +4352,12 @@ function dibujarFichaPDF(d, idPedido, k, color) {
     fuente('bold', 7 * k, ROJO); doc.text(`PRODUCTO ${i + 1} DE ${d.productos.length}`, M, y + 2.5 * k);
     fuente('bold', 12.5 * k); doc.text(`${formato}${p.modelo ? ' · ' + p.modelo : ''}`, M, y + 7.5 * k);
     y += 9 * k;
+    // La campaña, si la hay, va como nota recuadrada (discontinua) encima de todo lo demás
+    const campana = !!p.campana && p.campana !== 'No';
+    if (campana) { y += 1.2 * k; destacado('Nota', 'CAJA DE CAMPAÑA: ' + (p.campana === 'Sí' ? 'sin indicar' : p.campana.toUpperCase()), true); }
 
     subcategoria(1, 'Tamaño y cantidad');
-    cajas([['Medidas en mm (largo × ancho × alto)', `${txt(p.largo)} × ${txt(p.ancho)} × ${txt(p.alto)}`], ['Cantidades a presupuestar (uds.)', String(p.cantidad || '').split(' / ').join('   |   ')], ['Caja de campaña', p.campana === 'Sí' ? 'SÍ' : p.campana]]);
+    cajas([['Medidas en mm (largo × ancho × alto)', `${txt(p.largo)} × ${txt(p.ancho)} × ${txt(p.alto)}`], ['Cantidades a presupuestar (uds.)', String(p.cantidad || '').split(' / ').join('   |   ')], campana || !p.campana ? null : ['Caja de campaña', p.campana]].filter(Boolean));
 
     subcategoria(2, 'Material');
     cajas([['Cartón', p.carton], ['Contraencolado', p.contraencolado === 'Sí' ? `Sí · espesor ${txt(p.espesor)}` : 'No']]);
@@ -4677,11 +4681,11 @@ function nuevoPedido() {
   <button class="btn-nuevo" id="btn-descargar-ficha" style="background:var(--red);margin-bottom:10px;display:none" onclick="descargarFicha()">Descargar ficha técnica (PDF)</button>
   <button class="btn-nuevo" onclick="nuevoPedido()">Crear nuevo pedido</button>
 </div>
-<link rel="stylesheet" href="cambio-responsable.css?v=20261230075815">
-<script src="cambio-responsable.js?v=20261230075815"></script>
-<script src="cliente-final.js?v=20261230075815"></script>
-<script src="ayuda-comercial.js?v=20261230075815"></script>
-<script src="repetir-productos.js?v=20261230075815"></script>
-<script src="campana.js?v=20261230075815"></script>
+<link rel="stylesheet" href="cambio-responsable.css?v=20261230085117">
+<script src="cambio-responsable.js?v=20261230085117"></script>
+<script src="cliente-final.js?v=20261230085117"></script>
+<script src="ayuda-comercial.js?v=20261230085117"></script>
+<script src="repetir-productos.js?v=20261230085117"></script>
+<script src="campana.js?v=20261230085117"></script>
 </body>
 </html>
