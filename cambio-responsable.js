@@ -148,7 +148,7 @@
   if (typeof origSubmit === 'function') window.submitForm = async function () {
     window.__cambioResp = null;
     const sel = marcados();
-    if (!sel.length) { aviso('Elige quién lleva el pedido: Abel, Rafa o los dos.'); document.getElementById('dest-abel').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    if (!sel.length) { aviso('Elige quién lleva el pedido: Abel o Rafa.'); document.getElementById('dest-abel').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     const enModo = typeof modoPedido !== 'undefined' && modoPedido;
     const base = enModo ? (destinoOriginal || POR_DEFECTO) : POR_DEFECTO;
     if (!igual(sel, base)) {
