@@ -49,7 +49,7 @@
       const fila = el('label', 'rs-fila'), c = el('input'), texto = el('span');
       c.type = 'checkbox'; c.onchange = alCambiar;
       c.rs = { pedido, grupo };
-      texto.append(el('b', null, nombre(grupo) + (grupo.some(p => p.campana === 'Sí') ? '  ·  CAMPAÑA' : '')));
+      texto.append(el('b', null, nombre(grupo) + (grupo.some(p => p.campana && p.campana !== 'No') ? '  ·  CAMPAÑA' : '')));
       const notas = grupo.map(p => p.observaciones).filter(Boolean).join(' · ');
       if (notas) texto.append(el('small', null, notas));
       texto.append(el('small', null, (pedido.fecha ? 'Última vez: ' + pedido.fecha + ' · ' : '') + 'pedido ' + pedido.id));

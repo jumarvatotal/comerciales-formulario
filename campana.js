@@ -1,32 +1,37 @@
-/* «¿Es una caja de campaña?»: hay que contestar Sí o No en cada caja, también al repetir un pedido. */
+/* «¿De qué campaña es?»: hay que elegir en cada caja (una campaña o «No es de campaña»), también al repetir un pedido. */
 (function () {
   const el = (tag, cls, texto) => { const e = document.createElement(tag); if (cls) e.className = cls; if (texto !== undefined) e.textContent = texto; return e; };
   const tarjetas = () => Array.from(document.querySelectorAll('#productos-container .producto-card'));
   const sinCambios = () => modoPedido?.tipo === 'repetir' && !!modoPedido.datos && respuestaRepeticion() !== 'Con cambios';
 
-  function grupoSiNo(valor, alElegir) {
+  const NINGUNA = 'No';
+  const CAMPANAS = ['Navidad', 'Reyes', 'San Valentín', 'Pascua', 'San Juan', 'Panellets'];
+
+  function grupoCampana(valor, alElegir) {
     const g = el('div', 'sino-group cp-grupo');
-    ['Sí', 'No'].forEach(v => {
-      const b = el('button', 'sino-btn' + (valor === v ? ' active' : ''), v);
+    g.style.flexWrap = 'wrap';
+    [...CAMPANAS, NINGUNA].forEach(v => {
+      const b = el('button', 'sino-btn' + (valor === v ? ' active' : ''), v === NINGUNA ? 'No es de campaña' : v);
       b.type = 'button';
+      b.dataset.valor = v;
       b.onclick = () => { marcar(g, v); alElegir?.(v); };
       g.append(b);
     });
     return g;
   }
   function marcar(g, valor) {
-    g.querySelectorAll('.sino-btn').forEach(b => b.classList.toggle('active', b.textContent === valor));
+    g.querySelectorAll('.sino-btn').forEach(b => b.classList.toggle('active', b.dataset.valor === valor));
     g.classList.remove('error');
   }
-  const respuesta = g => g?.querySelector('.sino-btn.active')?.textContent || '';
+  const respuesta = g => g?.querySelector('.sino-btn.active')?.dataset.valor || '';
 
   // ───────── En cada caja ─────────
   function ponerPregunta(card) {
     if (card.querySelector('.p-campana')) return;
     const campo = el('div', 'field p-campana');
-    const titulo = el('label', null, '¿Es una caja de campaña? ');
+    const titulo = el('label', null, '¿De qué campaña es la caja? ');
     titulo.append(el('span', 'req', '*'));
-    campo.append(titulo, grupoSiNo(''), el('p', 'field-hint', 'Caja de temporada: Navidad, Reyes, Sant Joan, Pascua…'));
+    campo.append(titulo, grupoCampana(''));
     card.querySelector('.p-cantidad').closest('.field').before(campo);
   }
   const grupoDe = card => card.querySelector('.p-campana .cp-grupo');
@@ -61,9 +66,9 @@
     const caja = el('div', 'cp-repetir');
     modoPedido.datos.productos.forEach((p, i) => {
       const fila = el('div', 'field');
-      const titulo = el('label', null, `Caja ${i + 1} (${p.largo} × ${p.ancho} × ${p.alto}): ¿es de campaña? `);
+      const titulo = el('label', null, `Caja ${i + 1} (${p.largo} × ${p.ancho} × ${p.alto}): ¿de qué campaña es? `);
       titulo.append(el('span', 'req', '*'));
-      fila.append(titulo, grupoSiNo(p.campana || '', v => { p.campana = v; const card = tarjetas()[i]; if (card) marcar(grupoDe(card), v); }));
+      fila.append(titulo, grupoCampana(p.campana || '', v => { p.campana = v; const card = tarjetas()[i]; if (card) marcar(grupoDe(card), v); }));
       caja.append(fila);
     });
     resumen.append(caja);
@@ -82,7 +87,7 @@
     return bien && !faltan.length;
   };
 
-  // ───────── Se ve en el resumen de pedidos anteriores y en la revisión antes de enviar ─────────
+  // ───────── Se ve en la revisión antes de enviar, ─────────
   const enviarOriginal = window.submitForm;
   window.submitForm = async function () {
     await enviarOriginal.apply(this, arguments);
@@ -92,7 +97,9 @@
     const medidas = Array.from(hoja.querySelectorAll('.ac-dato')).filter(f => f.querySelector('span').textContent === 'Cantidad');
     medidas.forEach((f, i) => {
       const fila = el('div', 'ac-dato cp-dato');
-      fila.append(el('span', null, 'Campaña'), el('b', null, productos[i]?.campana || '—'));
+      const v = productos[i]?.campana;
+      const dato = el('b', null, v === NINGUNA ? 'No es de campaña' : v || '—');
+      fila.append(el('span', null, 'Campaña'), dato);
       f.after(fila);
     });
   };
