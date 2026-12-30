@@ -1,4 +1,4 @@
-#cr-aviso{margin:8px 0 4px;padding:10px 12px;border-radius:8px;background:#FFF4D6;border:1px solid #E6B800;color:#5C4500;font-size:.9rem;font-weight:500}
+#cr-aviso{margin:8px 0 4px;padding:10px 12px;border-radius:8px;background:#FFF1F0;border:2px solid #D9251D;color:#D9251D;font-size:.9rem;font-weight:700}
 #cr-fondo{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:100000;padding:16px}
 #cr-fondo .cr-card{background:#fff;color:#1a1a1a;border-radius:14px;max-width:460px;width:100%;padding:22px 22px 18px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
 #cr-fondo h3{margin:0 0 8px;font-size:1.15rem}
