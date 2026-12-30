@@ -200,7 +200,7 @@
     tarjetas().forEach(card => {
       const campo = card.querySelector('.p-observaciones');
       if (!campo) return;
-      nota(campo, 'movido', lista(campo) && `Hemos movido ${lista(campo)} al apartado de Diseño. Aquí solo va lo de la caja: medidas, cantidad y acabados.`);
+      nota(campo, 'movido', lista(campo) && 'Este apartado es para las especificaciones de la caja. Las modificaciones de diseño se gestionan en Diseño.');
       const mezcla = !!campoDiseno() && frasesDe(campo.value).some(x => DISENO.test(x) && CAJA.test(x) && !x.startsWith(MARCA_TROQUEL));
       nota(campo, 'mezcla', mezcla && 'En esta frase mezclas caja y diseño. Deja aquí lo de la caja y escribe lo del diseño en el apartado de Diseño.');
     });
