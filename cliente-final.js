@@ -38,6 +38,8 @@
     const rv = revendedorDe(nombre, numero || ''), wrap = $('cf-field');
     if (rv) {
       $('cf-final').innerHTML = '<option value="">— Elegir cliente final —</option>' +
+        // El revendedor también compra para sí: viaja en el mismo campo y el PC de diseño busca solo sus cajas
+        '<option value="PEDIDO PROPIO">Para ' + String(nombre).replace(/</g, '&lt;') + ' (pedido propio)</option>' +
         REV[rv].clientes.map(e => '<option value="' + e.nombre.replace(/"/g, '&quot;') + '">' + e.nombre.replace(/</g, '&lt;') + '</option>').join('') +
         '<option value="__otro">Otro cliente final…</option>';
       $('cf-otro').style.display = 'none'; $('cf-otro').value = '';
