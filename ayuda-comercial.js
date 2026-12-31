@@ -264,7 +264,9 @@
     const sinCambios = repetirDeLista() && respuestaRepeticion() === 'Sin cambios';
     let tipo = repetirDeLista() ? (sinCambios ? 'Repetición, sin cambios' : 'Repetición CON CAMBIOS')
       : (d.tipoTrabajo ? d.tipoTrabajo + (d.queCambiar ? ': ' + d.queCambiar : '') : d.muestra);
-    fila('Cliente', (d.cliente || '—') + (d.clienteFinal === 'PEDIDO PROPIO' ? ' · pedido propio' : d.clienteFinal ? ' · para ' + d.clienteFinal : ''));
+    // Revendedor con cliente final: manda el cliente final y el revendedor va aparte
+    if (d.clienteFinal && d.clienteFinal !== 'PEDIDO PROPIO') { fila('Cliente', d.clienteFinal); fila('Revendedor', d.cliente || '—'); }
+    else fila('Cliente', (d.cliente || '—') + (d.clienteFinal === 'PEDIDO PROPIO' ? ' · pedido propio' : ''));
     fila('Tipo de pedido', tipo || '—');
     const productos = sinCambios && modoPedido.datos ? modoPedido.datos.productos : d.productos;
     (productos || []).forEach((p, i) => {
